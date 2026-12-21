@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { logTechnicalError } from "@/lib/errors/user-error";
+import { homepageListingErrorMessage } from "./homepageListing-errors";
 
 export type HomepageSubmissionStatus =
   "pending" | "changes_requested" | "rejected" | "approved" | "withdrawn" | "expired";
@@ -42,9 +44,16 @@ export interface HomepageAdminListing extends Omit<HomepageSubmission, "history"
   total_count: number;
 }
 
+interface RpcFailure {
+  code?: string;
+  message: string;
+  details?: string;
+  hint?: string;
+}
+
 interface RpcResult<T> {
   data: T | null;
-  error: { message: string } | null;
+  error: RpcFailure | null;
 }
 
 async function rpc<T>(client: unknown, name: string, args: Record<string, unknown>): Promise<T> {
@@ -54,7 +63,11 @@ async function rpc<T>(client: unknown, name: string, args: Record<string, unknow
     }
   ).rpc;
   const { data, error } = await invoke.call(client, name, args);
-  if (error) throw new Error(error.message);
+  if (error) {
+    logTechnicalError(`homepage-listing.${name}`, error);
+    const audience = name.startsWith("admin_") ? "admin" : "academy";
+    throw new Error(homepageListingErrorMessage(error, undefined, audience));
+  }
   return data as T;
 }
 

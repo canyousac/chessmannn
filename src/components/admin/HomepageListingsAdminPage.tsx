@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { RefreshCw } from "lucide-react";
 import { AdminTabs } from "@/components/admin/AdminTabs";
+import { homepageListingErrorMessage } from "@/services/academy/homepageListing-errors";
 import { HomepageListingCard } from "@/components/admin/HomepageListingCard";
 import {
   listAdminHomepageListings,
@@ -110,8 +111,11 @@ export function HomepageListingsAdminPage() {
             <div className="rounded-xl border bg-card p-5" role="alert">
               <h2 className="font-semibold">Homepage listings are unavailable</h2>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                The listing database setup may not be installed yet, or this account may not have
-                the ChessManager administrator role.
+                {homepageListingErrorMessage(
+                  query.error,
+                  "Could not load homepage listings. Check administrator access and database configuration.",
+                  "admin",
+                )}
               </p>
             </div>
           ) : query.data.length === 0 ? (

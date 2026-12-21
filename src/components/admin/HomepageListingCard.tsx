@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { toastError } from "@/lib/errors/toast";
+import { homepageListingErrorMessage } from "@/services/academy/homepageListing-errors";
 import {
   getAdminHomepageListingHistory,
   publishHomepageListing,
@@ -82,7 +83,7 @@ export function HomepageListingCard({
       });
     },
     onError: (cause) => {
-      setActionError(cause instanceof Error ? cause.message : "Review action failed.");
+      setActionError(homepageListingErrorMessage(cause, "Review action failed.", "admin"));
       toastError(cause, "Could not save the review");
     },
   });
@@ -112,7 +113,7 @@ export function HomepageListingCard({
       });
     },
     onError: (cause) => {
-      setActionError(cause instanceof Error ? cause.message : "Publication action failed.");
+      setActionError(homepageListingErrorMessage(cause, "Publication action failed.", "admin"));
       toastError(cause, "Could not update publication");
     },
   });
@@ -414,7 +415,7 @@ export function HomepageListingCard({
         ) : null}
         {history.isError ? (
           <p className="mt-3 text-sm text-destructive" role="alert">
-            Could not load review history.
+            {homepageListingErrorMessage(history.error, "Could not load review history.", "admin")}
           </p>
         ) : null}
         {history.data ? (

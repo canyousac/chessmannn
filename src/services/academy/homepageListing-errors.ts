@@ -1,0 +1,72 @@
+import { toUserMessage } from "@/lib/errors/user-error";
+
+export type HomepageListingAudience = "academy" | "admin";
+
+interface ErrorShape {
+  code?: unknown;
+  message?: unknown;
+  status?: unknown;
+  statusCode?: unknown;
+}
+
+function errorShape(error: unknown): ErrorShape {
+  if (error && typeof error === "object") return error as ErrorShape;
+  return typeof error === "string" ? { message: error } : {};
+}
+
+/** Converts listing failures into safe, actionable messages without exposing SQL details. */
+export function homepageListingErrorMessage(
+  error: unknown,
+  fallback = "The homepage listing operation could not be completed. Please try again.",
+  audience: HomepageListingAudience = "academy",
+): string {
+  const shape = errorShape(error);
+  const code = typeof shape.code === "string" ? shape.code : "";
+  const message = typeof shape.message === "string" ? shape.message : "";
+  const lowerMessage = message.toLowerCase();
+  const status = shape.status ?? shape.statusCode;
+
+  if (["PGRST202", "42883"].includes(code)) {
+    return "The configured Supabase project cannot find the expected homepage-listing function or signature. Verify the migration was applied to this project and refresh its API schema cache.";
+  }
+  if (["PGRST205", "42P01"].includes(code)) {
+    return "A required homepage-listing table is missing from the configured Supabase project. Verify this deployment points to the project where the migration was applied.";
+  }
+  if (["PGRST204", "42703"].includes(code)) {
+    return "A required database column for homepage listings is missing from the configured Supabase project. Verify its schema matches the migration.";
+  }
+  if (
+    code === "42501" &&
+    /^(forbidden|submission cannot be (?:re)?submitted|submission cannot be withdrawn)$/i.test(
+      message.trim(),
+    )
+  ) {
+    return audience === "admin"
+      ? "This account does not have the required ChessManager administrator access."
+      : "This account is not an active member of the academy that owns this tournament, or the request is no longer eligible for this action.";
+  }
+  if (
+    (code === "42501" &&
+      !/not authenticated|unauthorized|invalid jwt|jwt expired/.test(lowerMessage)) ||
+    /permission denied|row-level security|not authorized/.test(lowerMessage)
+  ) {
+    return "Supabase denied this operation. Check the account role, RPC execute grants, and RLS policies; do not disable RLS.";
+  }
+  if (
+    status === 401 ||
+    code === "PGRST301" ||
+    /unauthorized|not authenticated|invalid jwt|jwt expired/.test(lowerMessage)
+  ) {
+    return "The server could not verify your session with its configured Supabase project. Sign in again; if this persists, verify the browser and server Supabase URLs point to the same project.";
+  }
+  if (/supabaseurl is required|invalid supabase url|invalid url/.test(lowerMessage)) {
+    return "The server Supabase URL is missing or invalid. Check the deployed SUPABASE_URL setting.";
+  }
+  if (
+    /failed to fetch|fetch failed|network error|timeout|timed out|econn|offline/.test(lowerMessage)
+  ) {
+    return "Could not reach the Supabase project configured by this server. Check its URL, availability, and network connection.";
+  }
+
+  return toUserMessage(error, fallback);
+}
