@@ -94,8 +94,11 @@ export function TournamentDiscoveryPage() {
           <div className="td-discovery-kicker">ChessManager organizers</div>
           <div className="td-discovery-title-row">
             <div>
-              <h1>Discover Chess Tournaments</h1>
-              <p>Find published tournaments approved for ChessManager public discovery.</p>
+              <h1>Discover Chess Tournaments and Events</h1>
+              <p>
+                Explore approved tournaments and multi-tournament events from ChessManager
+                organizers.
+              </p>
             </div>
           </div>
         </header>
@@ -104,7 +107,7 @@ export function TournamentDiscoveryPage() {
           <div className="td-section-heading">
             <div>
               <p className="td-section-eyebrow">On the board now</p>
-              <h2 id="live-title">Live tournaments</h2>
+              <h2 id="live-title">Live tournaments and events</h2>
             </div>
             <span className="td-live-key">
               <span aria-hidden="true" /> LIVE NOW
@@ -123,7 +126,7 @@ export function TournamentDiscoveryPage() {
           <div className="td-section-heading">
             <div>
               <p className="td-section-eyebrow">Plan your next game</p>
-              <h2 id="upcoming-title">Upcoming tournaments</h2>
+              <h2 id="upcoming-title">Upcoming tournaments and events</h2>
             </div>
           </div>
           <TournamentStrip
@@ -149,7 +152,7 @@ export function TournamentDiscoveryPage() {
           <form className="td-filter-panel" onSubmit={applyFilters}>
             <div className="td-filter-grid">
               <label className="td-filter-field td-filter-search">
-                <span>Tournament name</span>
+                <span>Tournament or event</span>
                 <span className="td-input-wrap">
                   <Search size={17} aria-hidden="true" />
                   <input
@@ -157,7 +160,7 @@ export function TournamentDiscoveryPage() {
                     onChange={(event) =>
                       setDraft((current) => ({ ...current, search: event.target.value }))
                     }
-                    placeholder="Search tournaments"
+                    placeholder="Search tournaments and events"
                     maxLength={120}
                   />
                 </span>
@@ -348,6 +351,7 @@ function TournamentStrip({
 }
 
 function TournamentCard({ tournament }: { tournament: HomepageTournament }) {
+  if (tournament.target_type === "event") return <EventCard event={tournament} />;
   const isLive = tournament.tournament_status === "running";
   const statusLabels: Record<string, string> = {
     registration: "UPCOMING",
@@ -356,9 +360,10 @@ function TournamentCard({ tournament }: { tournament: HomepageTournament }) {
     archived: "ARCHIVED",
     draft: "PUBLISHED",
   };
-  const format =
-    FORMATS.find((item) => item.value === tournament.pairing_system)?.label ??
-    tournament.pairing_system;
+  const format = tournament.pairing_system
+    ? (FORMATS.find((item) => item.value === tournament.pairing_system)?.label ??
+      tournament.pairing_system)
+    : "Tournament";
   const startDate = tournament.start_date
     ? new Date(`${tournament.start_date}T00:00:00`).toLocaleDateString("en-IN", {
         day: "numeric",
@@ -419,7 +424,8 @@ function TournamentCard({ tournament }: { tournament: HomepageTournament }) {
         <div>
           <dt>Format</dt>
           <dd>
-            {format} · {tournament.num_rounds} rounds
+            {format}
+            {tournament.num_rounds ? ` · ${tournament.num_rounds} rounds` : ""}
           </dd>
         </div>
       </dl>
@@ -437,6 +443,113 @@ function TournamentCard({ tournament }: { tournament: HomepageTournament }) {
             className="td-card-register-link"
             to="/t/$slug/register"
             params={{ slug: tournament.slug }}
+          >
+            Register
+          </Link>
+        ) : null}
+      </div>
+    </article>
+  );
+}
+
+function EventCard({ event }: { event: HomepageTournament }) {
+  const isLive = event.tournament_status === "running";
+  const dates = [
+    event.start_date,
+    event.end_date && event.end_date !== event.start_date ? event.end_date : null,
+  ]
+    .filter(Boolean)
+    .map((date) =>
+      new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }),
+    );
+  const location = [event.venue, event.city].filter(Boolean).join(" · ");
+  const sections = event.sections ?? [];
+  const initials = event.academy_name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+
+  return (
+    <article className="td-tournament-card td-event-card">
+      <img
+        className="td-event-banner"
+        src={event.banner_url || "/defaults/event-banner.svg"}
+        alt={event.banner_url ? `${event.name} event banner` : ""}
+        loading="lazy"
+      />
+      <div className="td-card-topline">
+        <span className={isLive ? "td-status-live" : "td-status-upcoming"}>
+          {isLive ? <span aria-hidden="true" /> : <CalendarDays size={14} aria-hidden="true" />}
+          {isLive ? "LIVE EVENT" : "EVENT"}
+        </span>
+        {event.registration_available ? (
+          <span className="td-registration-available">Registration open</span>
+        ) : null}
+      </div>
+      <h3>
+        <Link to="/event/$slug" params={{ slug: event.slug }}>
+          {event.name}
+        </Link>
+      </h3>
+      <div className="td-academy-line">
+        {event.academy_logo ? (
+          <img src={event.academy_logo} alt="" loading="lazy" />
+        ) : (
+          <span className="td-academy-initials" aria-hidden="true">
+            {initials || "CM"}
+          </span>
+        )}
+        <span>{event.academy_name}</span>
+      </div>
+      <dl className="td-tournament-meta">
+        <div>
+          <dt>
+            <CalendarDays size={15} aria-hidden="true" /> Date
+          </dt>
+          <dd>{dates.join(" – ") || "Date not announced"}</dd>
+        </div>
+        {location ? (
+          <div>
+            <dt>
+              <MapPin size={15} aria-hidden="true" /> Venue
+            </dt>
+            <dd>{location}</dd>
+          </div>
+        ) : null}
+        <div>
+          <dt>Tournaments</dt>
+          <dd>{event.section_count ?? sections.length}</dd>
+        </div>
+        {sections.length ? (
+          <div className="td-event-sections">
+            <dt>Included</dt>
+            <dd>
+              {sections
+                .map(
+                  (section) =>
+                    `${section.name}${section.category ? ` · ${section.category.replaceAll("_", " ")}` : ""}`,
+                )
+                .join("; ")}
+            </dd>
+          </div>
+        ) : null}
+      </dl>
+      <div className="td-card-actions">
+        <Link className="td-card-primary-link" to="/event/$slug" params={{ slug: event.slug }}>
+          View event <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+        {event.registration_available ? (
+          <Link
+            className="td-card-register-link"
+            to="/register/event/$slug"
+            params={{ slug: event.slug }}
           >
             Register
           </Link>

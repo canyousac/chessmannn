@@ -277,6 +277,24 @@
   transform: translateY(-2px);
 }
 
+.td-event-banner {
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  background: var(--muted);
+  object-fit: cover;
+}
+
+.td-event-sections {
+  align-items: flex-start !important;
+}
+
+.td-event-sections dd {
+  max-width: 72%;
+  line-height: 1.5;
+}
+
 .td-tournament-card h3 {
   margin: 0;
   font-size: 1.15rem;

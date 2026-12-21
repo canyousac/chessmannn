@@ -41,8 +41,11 @@ export function homepageListingErrorMessage(
   if (lowerMessage === "tournament_not_eligible") {
     return "The backend could not find this tournament with a valid organization association.";
   }
+  if (lowerMessage === "event_not_eligible") {
+    return "The backend could not find this event with a valid academy association.";
+  }
   if (lowerMessage === "active_submission_exists") {
-    return "An active homepage listing request already exists for this tournament.";
+    return "An active homepage listing request already exists for this item.";
   }
 
   if (["PGRST202", "42883"].includes(code)) {

@@ -12,7 +12,10 @@ export type HomepageAdminBucket =
 
 export interface HomepageSubmission {
   id: string;
-  tournament_id: string;
+  target_type?: "tournament" | "event";
+  tournament_id: string | null;
+  event_id?: string | null;
+  can_manage_request?: boolean;
   status: HomepageSubmissionStatus;
   publication_state: HomepagePublicationState;
   requested_at: string;
@@ -26,13 +29,17 @@ export interface HomepageSubmission {
 }
 
 export interface HomepageAdminListing extends Omit<HomepageSubmission, "history"> {
+  target_type?: "tournament" | "event";
   academy_id: string;
   admin_notes: string | null;
-  tournament_name: string;
+  tournament_name?: string | null;
+  target_name?: string | null;
+  event_id?: string | null;
   slug: string;
-  pairing_system: string;
-  num_rounds: number;
-  tournament_status: string;
+  pairing_system?: string | null;
+  num_rounds?: number | null;
+  tournament_status?: string | null;
+  target_status?: string | null;
   is_public: boolean;
   start_date: string | null;
   end_date: string | null;
@@ -41,6 +48,9 @@ export interface HomepageAdminListing extends Omit<HomepageSubmission, "history"
   academy_name: string;
   academy_logo: string | null;
   registration_available: boolean;
+  section_count?: number;
+  sections?: { name: string; category: string | null }[];
+  banner_url?: string | null;
   total_count: number;
 }
 
@@ -72,6 +82,7 @@ async function rpc<T>(client: unknown, name: string, args: Record<string, unknow
 }
 
 const tournamentIdSchema = z.object({ tournamentId: z.guid() });
+const eventIdSchema = z.object({ eventId: z.guid() });
 const submissionIdSchema = z.object({ submissionId: z.guid() });
 const adminBucketSchema = z.object({
   bucket: z.enum([
@@ -96,6 +107,47 @@ export const getAcademyHomepageSubmission = createServerFn({ method: "GET" })
     });
     return rows[0] ?? null;
   });
+
+export const getAcademyEventHomepageSubmission = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => eventIdSchema.parse(data))
+  .handler(async ({ data, context }): Promise<HomepageSubmission | null> => {
+    const rows = await rpc<HomepageSubmission[]>(
+      context.supabase,
+      "academy_event_homepage_submission",
+      {
+        _event_id: data.eventId,
+      },
+    );
+    return rows[0] ?? null;
+  });
+
+export const requestEventHomepageListing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => eventIdSchema.parse(data))
+  .handler(async ({ data, context }) =>
+    rpc<string>(context.supabase, "academy_request_event_homepage_listing", {
+      _event_id: data.eventId,
+    }),
+  );
+
+export const resubmitEventHomepageListing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => submissionIdSchema.parse(data))
+  .handler(async ({ data, context }) =>
+    rpc<null>(context.supabase, "academy_resubmit_event_homepage_listing", {
+      _submission_id: data.submissionId,
+    }),
+  );
+
+export const withdrawEventHomepageListing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => submissionIdSchema.parse(data))
+  .handler(async ({ data, context }) =>
+    rpc<null>(context.supabase, "academy_withdraw_event_homepage_listing", {
+      _submission_id: data.submissionId,
+    }),
+  );
 
 export const requestHomepageListing = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -123,6 +175,38 @@ export const withdrawHomepageListing = createServerFn({ method: "POST" })
       _submission_id: data.submissionId,
     }),
   );
+
+export const listAdminHomepageListingsCombined = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => adminBucketSchema.parse(data))
+  .handler(async ({ data, context }): Promise<HomepageAdminListing[]> => {
+    const args = { _bucket: data.bucket, _limit: data.limit, _offset: data.offset };
+    try {
+      return await rpc<HomepageAdminListing[]>(
+        context.supabase,
+        "admin_homepage_listings_combined",
+        args,
+      );
+    } catch (error) {
+      if (
+        !(error instanceof Error) ||
+        !error.message.includes("cannot find the expected homepage-listing function or signature")
+      ) {
+        throw error;
+      }
+      const legacy = await rpc<HomepageAdminListing[]>(
+        context.supabase,
+        "admin_homepage_listings",
+        args,
+      );
+      return legacy.map((listing) => ({
+        ...listing,
+        target_type: "tournament",
+        target_name: listing.tournament_name,
+        target_status: listing.tournament_status,
+      }));
+    }
+  });
 
 export const listAdminHomepageListings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -166,6 +250,39 @@ const publicationInputSchema = z
       value.action !== "schedule" ||
       (value.displayFrom !== null && value.displayFrom !== undefined),
     { message: "Choose a scheduled publication date.", path: ["displayFrom"] },
+  );
+
+export const reviewEventHomepageListing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => reviewInputSchema.parse(data))
+  .handler(async ({ data, context }) =>
+    rpc<null>(context.supabase, "admin_review_event_homepage_listing", {
+      _submission_id: data.submissionId,
+      _decision: data.decision,
+      _reason: data.reason || null,
+      _admin_notes: data.adminNotes || null,
+    }),
+  );
+
+export const publishEventHomepageListing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => publicationInputSchema.parse(data))
+  .handler(async ({ data, context }) =>
+    rpc<null>(context.supabase, "admin_publish_event_homepage_listing", {
+      _submission_id: data.submissionId,
+      _action: data.action,
+      _display_from: data.displayFrom,
+      _display_until: data.displayUntil,
+    }),
+  );
+
+export const getAdminEventHomepageListingHistory = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => submissionIdSchema.parse(data))
+  .handler(async ({ data, context }): Promise<HomepageReviewHistoryEntry[]> =>
+    rpc<HomepageReviewHistoryEntry[]>(context.supabase, "admin_event_homepage_listing_history", {
+      _submission_id: data.submissionId,
+    }),
   );
 
 export const publishHomepageListing = createServerFn({ method: "POST" })

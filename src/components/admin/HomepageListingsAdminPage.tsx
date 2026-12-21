@@ -6,7 +6,7 @@ import { AdminTabs } from "@/components/admin/AdminTabs";
 import { homepageListingErrorMessage } from "@/services/academy/homepageListing-errors";
 import { HomepageListingCard } from "@/components/admin/HomepageListingCard";
 import {
-  listAdminHomepageListings,
+  listAdminHomepageListingsCombined,
   type HomepageAdminBucket,
 } from "@/services/academy/homepageListing.functions";
 
@@ -25,7 +25,7 @@ export function HomepageListingsAdminPage() {
   const [bucket, setBucket] = useState<HomepageAdminBucket>("pending");
   const [page, setPage] = useState(0);
   const queryClient = useQueryClient();
-  const fetchListings = useServerFn(listAdminHomepageListings);
+  const fetchListings = useServerFn(listAdminHomepageListingsCombined);
   const query = useQuery({
     queryKey: ["admin", "homepage-listings", bucket, page],
     queryFn: () => fetchListings({ data: { bucket, limit: PAGE_SIZE, offset: page * PAGE_SIZE } }),
@@ -46,8 +46,8 @@ export function HomepageListingsAdminPage() {
             Homepage Listings
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Review academy requests, then publish approved tournaments immediately or on a schedule.
-            Approval alone never makes a listing public.
+            Review tournament and event requests, then publish approved listings immediately or on a
+            schedule. Approval alone never makes a listing public.
           </p>
         </div>
         <button
@@ -128,7 +128,11 @@ export function HomepageListingsAdminPage() {
             </div>
           ) : (
             query.data.map((listing) => (
-              <HomepageListingCard key={listing.id} listing={listing} bucket={bucket} />
+              <HomepageListingCard
+                key={`${listing.target_type ?? "tournament"}-${listing.id}`}
+                listing={listing}
+                bucket={bucket}
+              />
             ))
           )}
         </section>
