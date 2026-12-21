@@ -1,8 +1,16 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { homepageListingErrorMessage } from "@/services/academy/homepageListing-errors";
 
 const migration = readFileSync(
   new URL("../../db/migrations/20261221150000_event_homepage_listings.sql", import.meta.url),
+  "utf8",
+);
+const associationFix = readFileSync(
+  new URL(
+    "../../db/migrations/20261221160000_event_homepage_association_lookup.sql",
+    import.meta.url,
+  ),
   "utf8",
 );
 const api = readFileSync(
@@ -11,6 +19,10 @@ const api = readFileSync(
 );
 const details = readFileSync(
   new URL("../../src/components/events/EventHomepageVisibilitySection.tsx", import.meta.url),
+  "utf8",
+);
+const classicEventDetails = readFileSync(
+  new URL("../../src/components/classic/EventDetailPage.tsx", import.meta.url),
   "utf8",
 );
 const adminCard = readFileSync(
@@ -23,6 +35,38 @@ const discovery = readFileSync(
 );
 
 describe("event homepage listings", () => {
+  it("reports a missing event separately from broken organization data", () => {
+    expect(homepageListingErrorMessage(new Error("event_not_found"))).toMatch(
+      /event no longer exists/i,
+    );
+    expect(homepageListingErrorMessage(new Error("event_missing_organization"))).toMatch(
+      /no valid organization association/i,
+    );
+  });
+
+  it("resolves event ownership from events.organization_id without requiring academy kind", () => {
+    expect(associationFix).toMatch(/from public\.events e\s+where e\.id = _event_id/i);
+    expect(associationFix).toMatch(/raise exception 'event_not_found'/i);
+    expect(associationFix).toMatch(/raise exception 'event_missing_organization'/i);
+    const eventRpcFunctions = associationFix.split(
+      "create or replace function public.public_homepage_discovery",
+    )[0];
+    expect(eventRpcFunctions).not.toMatch(/o\.kind::text\s*=\s*'academy'/i);
+    const eventDiscoveryBranch =
+      associationFix.match(
+        /select s\.id, 'event'::text[\s\S]*?and \(_search is null or e\.name/i,
+      )?.[0] ?? "";
+    expect(eventDiscoveryBranch).toContain("e.organization_id = s.academy_id");
+    expect(eventDiscoveryBranch).not.toMatch(/o\.kind/i);
+    expect(associationFix).toMatch(/t\.is_public and o\.kind::text = 'academy'/i);
+  });
+
+  it("passes the same route event UUID from the details page to the request RPC", () => {
+    expect(classicEventDetails).toMatch(/EventHomepageVisibilitySection eventId=\{id\}/);
+    expect(details).toMatch(/request\(\{ data: \{ eventId \} \}\)/);
+    expect(api).toMatch(/_event_id: data\.eventId/);
+  });
+
   it("uses the existing event and organization relationships without fabricating tournaments", () => {
     expect(migration).toMatch(/event_id uuid not null references public\.events\(id\)/i);
     expect(migration).toMatch(

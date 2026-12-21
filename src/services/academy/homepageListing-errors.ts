@@ -41,8 +41,14 @@ export function homepageListingErrorMessage(
   if (lowerMessage === "tournament_not_eligible") {
     return "The backend could not find this tournament with a valid organization association.";
   }
+  if (lowerMessage === "event_not_found") {
+    return "This event no longer exists. Refresh the page and try again.";
+  }
+  if (lowerMessage === "event_missing_organization") {
+    return "This event has no valid organization association. An administrator needs to repair the event data before it can be listed.";
+  }
   if (lowerMessage === "event_not_eligible") {
-    return "The backend could not find this event with a valid academy association.";
+    return "This event could not be matched to its organization. Refresh the page and try again.";
   }
   if (lowerMessage === "active_submission_exists") {
     return "An active homepage listing request already exists for this item.";
