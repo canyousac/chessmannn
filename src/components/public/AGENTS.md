@@ -1,0 +1,7 @@
+- Public results player pins are browser-local and tournament-scoped; reorder displayed rows only so official ranks, print and exports stay unchanged.
+- Public results appearance uses one header toggle that opens the panel holding the only ThemeSwitch, sliding in from the toggle's own edge (trailing/right on desktop, leading/left on mobile); never reintroduce Light/Dark buttons or a standalone header switch.
+- The shared appearance component reads the page path when its panel opens and fetches the featured list in a plain effect, so it renders without a Router or QueryClientProvider; never add useLocation, useQuery or useServerFn to it.
+- Public standings pins only the "#" column, adding no extra divider lines.
+- Public tournament headers always use TournamentStatusBadge for standalone and event-linked tournaments, so raw stored lifecycle values cannot disagree with organizer display status.
+- Public standings left-aligns the Player column (pin sits beside the name, medal at the column's right edge); other columns stay centered and never resizable. The shared renderer fixes widths; other reports keep their authored alignment.
+- Public feedback: PublicFeedbackPrompt automatically opens the live form only when the invitation RPC says available, on event and standalone tournament pages; no feedback button card is rendered. Never add anon SELECT policies on feedback tables — public access goes through the scoped RPCs only.

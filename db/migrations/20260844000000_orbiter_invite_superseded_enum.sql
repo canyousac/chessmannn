@@ -1,0 +1,22 @@
+-- Migration: 0065 - add 'superseded' to public.orbiter_invite_status
+-- Purpose: 20260843000000 (direct Orbiter onboarding) tries to close a matching
+--   legacy pending invite with the status 'claimed'. That value has never
+--   existed in the enum, which was created in 20260839000000 as
+--   ('pending', 'accepted', 'revoked'), so provisioning fails at runtime with:
+--     invalid input value for enum orbiter_invite_status: "claimed"
+--
+--   The semantics are also wrong: an admin-created account is NOT an invitation
+--   the invitee accepted/claimed, and it is not an admin revocation either. It
+--   is a superseded invitation, so a dedicated state is added rather than
+--   overloading 'accepted' (which would falsely record a user-claimed invite)
+--   or 'revoked' (which would falsely record an admin revocation).
+--
+--   MUST run in its own migration/transaction: PostgreSQL cannot use a newly
+--   added enum label inside the same transaction that added it. The function
+--   change lives in 20260845000000.
+--
+-- Depends on: 20260839000000_academy_orbiter_management.sql
+-- Data safety: additive only. No existing invite row is read, moved or deleted.
+-- Reversible: no (enum labels cannot be dropped in PostgreSQL).
+
+alter type public.orbiter_invite_status add value if not exists 'superseded';

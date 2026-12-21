@@ -1,0 +1,252 @@
+/* Player form dialog — bento panel layout scoped to .player-form.
+ * Matches the New player reference: soft panels, pill inputs, icon panel
+ * headers, live avatar preview and an age chip on the date of birth. */
+
+.player-form {
+  --pf-soft: var(--muted);
+  --pf-line: var(--border);
+  --pf-blue: var(--primary);
+  --pf-bad: var(--destructive);
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.player-form .pf-body {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  overflow-y: auto;
+  padding: 2px;
+}
+@media (min-width: 700px) {
+  .player-form .pf-body {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.player-form .pf-pan {
+  min-width: 0;
+  border-radius: 22px;
+  background: var(--pf-soft);
+  padding: 14px 16px 16px;
+}
+.player-form .pf-pan.pf-w {
+  grid-column: 1 / -1;
+}
+
+.player-form .pf-ph {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.player-form .pf-ico {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--foreground);
+  color: var(--background);
+}
+.player-form .pf-ico svg {
+  width: 16px;
+  height: 16px;
+}
+
+.player-form .pf-g2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.player-form .pf-fld {
+  position: relative;
+  margin-bottom: 12px;
+}
+.player-form .pf-fld:last-child {
+  margin-bottom: 0;
+}
+.player-form .pf-fld > label {
+  display: block;
+  margin: 0 0 6px 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.player-form .pf-req {
+  color: var(--pf-bad);
+}
+
+.player-form .pf-in {
+  height: 46px;
+  width: 100%;
+  border: 0;
+  border-radius: 99px;
+  background: var(--card);
+  padding: 0 16px;
+  text-align: left;
+  box-shadow: none;
+  transition: box-shadow 0.2s;
+}
+.player-form .pf-in::placeholder {
+  color: var(--muted-foreground);
+}
+.player-form .pf-in:focus-visible {
+  box-shadow: 0 0 0 2px var(--pf-blue);
+}
+.player-form .pf-in[aria-invalid="true"] {
+  box-shadow: 0 0 0 2px var(--pf-bad);
+}
+
+/* Dark mode needs a stronger field edge than the light presentation. Keep
+ * these overrides scoped here so the approved light form remains unchanged. */
+.dark .player-form .pf-pan {
+  background: var(--secondary);
+}
+.dark .player-form .pf-in,
+.dark .player-form .pf-sel button {
+  border: 1px solid var(--input);
+  background: var(--background);
+  color: var(--foreground);
+}
+.dark .player-form .pf-in::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+.dark .player-form .pf-fld > label,
+.dark .player-form .pf-ph {
+  color: var(--foreground);
+}
+.dark .player-form .pf-hint,
+.dark .player-form .pf-ig > svg {
+  color: var(--muted-foreground);
+}
+.dark .player-form .pf-in:hover,
+.dark .player-form .pf-sel button:hover {
+  border-color: var(--ring);
+}
+.dark .player-form .pf-in:focus-visible,
+.dark .player-form .pf-sel button:focus-visible {
+  border-color: var(--ring);
+}
+
+/* Icon-leading inputs (email, phone). */
+.player-form .pf-ig {
+  position: relative;
+}
+.player-form .pf-ig > svg {
+  position: absolute;
+  left: 15px;
+  top: 41px;
+  width: 17px;
+  height: 17px;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+.player-form .pf-ig .pf-in {
+  padding-left: 42px;
+}
+
+/* Selects keep the shadcn trigger but take the pill shape. */
+.player-form .pf-sel button {
+  height: 46px;
+  width: 100%;
+  border: 0;
+  border-radius: 99px;
+  background: var(--card);
+  padding: 0 16px;
+  box-shadow: none;
+}
+
+.player-form .pf-hint {
+  display: block;
+  margin: 5px 0 0 12px;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+.player-form .pf-hint.pf-err {
+  color: var(--pf-bad);
+}
+
+/* Age chip pinned inside the date-of-birth field. */
+.player-form .pf-age {
+  position: absolute;
+  right: 12px;
+  top: 37px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--pf-blue) 14%, transparent);
+  color: var(--pf-blue);
+  padding: 3px 11px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* Header: live avatar preview beside the title. */
+.player-form .pf-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.player-form .pf-av {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pf-soft);
+  color: var(--muted-foreground);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  transition: background 0.3s;
+}
+.player-form .pf-av svg {
+  width: 24px;
+  height: 24px;
+}
+.player-form .pf-tt {
+  min-width: 0;
+  flex: 1;
+}
+.player-form .pf-tt h2 {
+  margin: 0;
+  font-size: clamp(1.375rem, 4vw, 1.75rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.player-form .pf-tt p {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.player-form .pf-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+}
+.player-form .pf-foot .pf-btn {
+  height: 44px;
+  border-radius: 99px;
+  padding: 0 22px;
+  font-weight: 600;
+}
+@media (max-width: 699px) {
+  .player-form .pf-foot .pf-btn {
+    flex: 1;
+    padding: 0 12px;
+  }
+}

@@ -1,0 +1,383 @@
+/* Event tournament selection card — scoped styles matching the uploaded
+   reference design. Same token family as .registration-reference. */
+
+.event-tournament-selection {
+  --ets-card: #fff;
+  --ets-soft: #f3f3f4;
+  --ets-text: #232325;
+  --ets-mute: #85858c;
+  --ets-ink: #2d2d2f;
+  --ets-blue: #3d8bff;
+  --ets-amber: #ffb020;
+  color: var(--ets-text);
+}
+.dark .event-tournament-selection {
+  --ets-card: #17171b;
+  --ets-soft: #202025;
+  --ets-text: #f2f2f4;
+  --ets-mute: #8e8e97;
+  --ets-ink: #2e2e35;
+}
+
+.event-tournament-selection *,
+.event-tournament-selection *::before,
+.event-tournament-selection *::after {
+  box-sizing: border-box;
+}
+.event-tournament-selection button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.event-tournament-selection :focus-visible {
+  outline: 2px solid var(--ets-blue);
+  outline-offset: 3px;
+}
+.event-tournament-selection .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* ---------- Card ---------- */
+.event-tournament-selection .card {
+  padding: 22px 24px;
+  border-radius: 28px;
+  background: var(--ets-card);
+}
+.event-tournament-selection .chd {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.event-tournament-selection .chd[data-expanded="false"] {
+  margin-bottom: 0;
+}
+.event-tournament-selection .chd .t {
+  flex: 1;
+  min-width: 0;
+}
+.event-tournament-selection .ct {
+  margin: 0;
+  font-size: clamp(24px, 2.6vw, 32px);
+  line-height: 1.05;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+.event-tournament-selection .sub {
+  margin: 6px 0 0;
+  color: var(--ets-mute);
+  font-size: 14.5px;
+}
+.event-tournament-selection .ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ets-ink);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition: background 0.2s;
+}
+.event-tournament-selection .ico svg {
+  width: 18px;
+  height: 18px;
+}
+.event-tournament-selection .rb {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--ets-soft);
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  align-self: flex-start;
+  transition: background 0.2s;
+}
+.event-tournament-selection .rb:hover {
+  background: var(--ets-ink);
+  color: var(--ets-text);
+}
+.event-tournament-selection .rb svg {
+  width: 20px;
+  height: 20px;
+}
+.event-tournament-selection .cap {
+  margin: 0 0 12px;
+  font-size: 12px;
+  letter-spacing: 0.07em;
+  color: var(--ets-mute);
+  font-weight: 500;
+}
+
+/* ---------- Options (radio cards) ---------- */
+.event-tournament-selection .ts {
+  min-width: 0;
+}
+.event-tournament-selection fieldset.opts {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.event-tournament-selection .op {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border-radius: 24px;
+  background: var(--ets-soft);
+  cursor: pointer;
+  transition:
+    box-shadow 0.2s,
+    background 0.2s;
+}
+.event-tournament-selection .op input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.event-tournament-selection .op:has(input:checked) {
+  box-shadow: 0 0 0 2px var(--ets-blue);
+  background: color-mix(in srgb, var(--ets-blue) 8%, var(--ets-card));
+}
+.event-tournament-selection .op:has(input:focus-visible) {
+  outline: 2px solid var(--ets-blue);
+  outline-offset: 3px;
+}
+.event-tournament-selection .op:has(input:checked) .ico {
+  background: var(--ets-blue);
+}
+.event-tournament-selection .ot {
+  flex: 1;
+  min-width: 0;
+}
+.event-tournament-selection .op b {
+  display: block;
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 1.25;
+}
+.event-tournament-selection .op small {
+  display: block;
+  margin-top: 3px;
+  color: var(--ets-mute);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.event-tournament-selection .rdo {
+  margin-top: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--ets-mute);
+  flex: none;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.2s;
+}
+.event-tournament-selection .op:has(input:checked) .rdo {
+  border-color: var(--ets-blue);
+}
+.event-tournament-selection .rdo::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ets-blue);
+  transform: scale(0);
+  transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.event-tournament-selection .op:has(input:checked) .rdo::after {
+  transform: scale(1);
+}
+
+/* ---------- Note under the options ---------- */
+.event-tournament-selection .nt {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--ets-soft);
+  color: var(--ets-mute);
+  font-size: 14.5px;
+}
+.event-tournament-selection .nt svg {
+  color: var(--ets-blue);
+  margin-top: 1px;
+  flex: none;
+}
+
+/* ---------- Extra settings (allow-list, limit) ---------- */
+.event-tournament-selection .extra {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--ets-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.event-tournament-selection .extra .lbl {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.07em;
+  color: var(--ets-mute);
+  font-weight: 500;
+}
+.event-tournament-selection .tl {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.event-tournament-selection .tl li {
+  min-width: 0;
+}
+.event-tournament-selection .ti {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--ets-card);
+  cursor: pointer;
+  transition:
+    box-shadow 0.2s,
+    background 0.2s;
+}
+.event-tournament-selection .ti input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.event-tournament-selection .ti:has(input:checked) {
+  box-shadow: 0 0 0 2px var(--ets-blue);
+  background: color-mix(in srgb, var(--ets-blue) 8%, var(--ets-card));
+}
+.event-tournament-selection .ti:has(input:focus-visible) {
+  outline: 2px solid var(--ets-blue);
+  outline-offset: 3px;
+}
+.event-tournament-selection .ti .ot b {
+  font-size: 15px;
+}
+.event-tournament-selection .ti .ot small {
+  font-size: 13px;
+}
+.event-tournament-selection .tk {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 2px solid var(--ets-mute);
+  flex: none;
+  display: grid;
+  place-items: center;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.event-tournament-selection .tk svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity 0.15s,
+    transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.event-tournament-selection .ti:has(input:checked) .tk {
+  background: var(--ets-blue);
+  border-color: var(--ets-blue);
+}
+.event-tournament-selection .ti:has(input:checked) .tk svg {
+  opacity: 1;
+  transform: scale(1);
+}
+.event-tournament-selection .hint {
+  margin: 0;
+  color: var(--ets-mute);
+  font-size: 13px;
+}
+.event-tournament-selection .limit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.event-tournament-selection .sel {
+  position: relative;
+}
+.event-tournament-selection .sel select {
+  width: 100%;
+  height: 52px;
+  padding: 0 44px 0 16px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--ets-card);
+  color: var(--ets-text);
+  font: inherit;
+  font-size: 15px;
+  appearance: none;
+  cursor: pointer;
+  transition: box-shadow 0.2s;
+}
+.event-tournament-selection .sel select:hover {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ets-blue) 45%, transparent);
+}
+.event-tournament-selection .sel select:focus-visible {
+  outline: 2px solid var(--ets-blue);
+  outline-offset: 3px;
+}
+.event-tournament-selection .sel select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.event-tournament-selection .sel > svg {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--ets-mute);
+  pointer-events: none;
+}
+
+@media (max-width: 560px) {
+  .event-tournament-selection .card {
+    padding: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .event-tournament-selection .rb,
+  .event-tournament-selection .op,
+  .event-tournament-selection .rdo,
+  .event-tournament-selection .rdo::after,
+  .event-tournament-selection .ti,
+  .event-tournament-selection .tk,
+  .event-tournament-selection .tk svg,
+  .event-tournament-selection .sel select {
+    transition: none;
+  }
+}

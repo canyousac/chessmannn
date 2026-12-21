@@ -1,0 +1,24 @@
+.registration-builder-layout .feedback-preview-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.registration-participant-preview label,
+.registration-participant-preview [role="alert"],
+.registration-participant-preview [role="status"] {
+  overflow-wrap: anywhere;
+}
+.registration-participant-preview input,
+.registration-participant-preview textarea,
+.registration-participant-preview [data-slot="select-trigger"] {
+  min-width: 0;
+  width: 100%;
+}
+/* Tablets only (768–1100px): the switch spans the single-column grid. Below
+   the app's 768px mobile breakpoint the switch is not rendered at all, and
+   this rule must not re-show it — hence the min-width guard. */
+@media (min-width: 768px) and (max-width: 1100px) {
+  .registration-builder-layout .feedback-view-switch {
+    display: flex;
+    grid-column: 1 / -1;
+  }
+}

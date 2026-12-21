@@ -1,0 +1,3 @@
+- All AI identity placements reuse SquareAiLogo with semantic theme tokens, keeping geometry and theme behavior consistent.
+- Square AI tournament answers render native UI blocks derived server-side from the same public tool DTOs the model received (lib/ai/blocks.ts), so presentation never depends on model-formatted tables or a second data source.
+- Square AI suggestion chips come from a pure deterministic engine (components/ai/suggestions.ts) over chat state and tool-derived blocks, so suggestions never cost an AI request or a second data fetch.

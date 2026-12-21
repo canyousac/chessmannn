@@ -1,0 +1,536 @@
+.registration-redesign {
+  --page: #e9e9ea;
+  --shell: #f4f4f5;
+  --card: #fff;
+  --soft: #f3f3f4;
+  --text: #232325;
+  --mute: #85858c;
+  --line: #ebebed;
+  --ink: #2d2d2f;
+  --blue: #3d8bff;
+  --or: #ff5a2e;
+  --ok: #17a053;
+  --ok-bg: #e0f5e9;
+  --bad: #d9453a;
+  --amb: #b9770e;
+  --amb-bg: #fdf0d5;
+  --wa: #128c4a;
+  /* Field surfaces. A pill always reads as lifted off the surface it sits on:
+   * plain fields against the card, nested fields against the soft panel. */
+  --in-bg: var(--soft);
+  --in-bg-nested: var(--card);
+  --in-focus: var(--card);
+  --in-line: transparent;
+}
+
+.dark .registration-redesign {
+  --page: #08080a;
+  --shell: #0e0e11;
+  --card: #17171b;
+  --soft: #202025;
+  --text: #f2f2f4;
+  --mute: #8e8e97;
+  --line: #26262c;
+  --ink: #2e2e35;
+  --ok: #4cc582;
+  --ok-bg: #15301f;
+  --bad: #ff7a6e;
+  --amb: #f0b64d;
+  --amb-bg: #3a2d12;
+  /* Dark mode: the soft panel is only a shade above the card, so a nested
+   * field has to lift further still or its edges disappear. */
+  --in-bg-nested: #2f2f37;
+  --in-focus: var(--soft);
+  --in-line: rgb(255 255 255 / 0.1);
+}
+
+.registration-redesign .ed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.registration-redesign .col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.registration-redesign .card {
+  padding: 22px 24px;
+  border-radius: 28px;
+  background: var(--card);
+  min-width: 0;
+}
+
+.registration-redesign .chd {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.registration-redesign .ct {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.05;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.registration-redesign .sub {
+  margin: 6px 0 0;
+  color: var(--mute);
+  font-size: 14.5px;
+}
+
+.registration-redesign .pan {
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--soft);
+  margin-bottom: 12px;
+}
+.registration-redesign .pan:last-child {
+  margin-bottom: 0;
+}
+
+.registration-redesign .ph {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-weight: 500;
+  font-size: 15.5px;
+}
+
+.registration-redesign .ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.registration-redesign .ico svg {
+  width: 16px;
+  height: 16px;
+}
+
+.registration-redesign .fld {
+  margin-bottom: 12px;
+  min-width: 0;
+}
+.registration-redesign .fld:last-child {
+  margin-bottom: 0;
+}
+.registration-redesign .fld > label {
+  display: block;
+  margin: 0 0 6px 4px;
+  font-weight: 500;
+  font-size: 14.5px;
+}
+
+.registration-redesign .r2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.registration-redesign .r3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.registration-redesign .in {
+  width: 100%;
+  height: 50px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--in-bg);
+  color: var(--text);
+  font: inherit;
+  outline: 0;
+  text-align: left;
+  box-shadow: inset 0 0 0 1px var(--in-line);
+  transition: box-shadow 0.2s;
+}
+.registration-redesign .in::placeholder {
+  color: var(--mute);
+}
+.registration-redesign .pan .in {
+  background: var(--in-bg-nested);
+}
+.registration-redesign .in:focus {
+  box-shadow:
+    inset 0 0 0 1px var(--in-line),
+    0 0 0 2px var(--blue);
+  background: var(--in-focus);
+}
+.registration-redesign .pan .in:focus {
+  background: var(--in-bg-nested);
+}
+
+.registration-redesign textarea.in {
+  height: auto;
+  min-height: 96px;
+  padding: 14px 18px;
+  border-radius: 22px;
+  resize: vertical;
+  line-height: 1.45;
+  font: inherit;
+}
+
+.registration-redesign .hint {
+  display: block;
+  margin: 5px 0 0 12px;
+  font-size: 13px;
+  color: var(--mute);
+}
+.registration-redesign .hint.err {
+  color: var(--bad);
+}
+
+.registration-redesign .swrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.registration-redesign .swrow .tx {
+  flex: 1;
+  min-width: 0;
+}
+.registration-redesign .swrow b {
+  display: block;
+  font-weight: 500;
+}
+
+.registration-redesign .bnr {
+  position: relative;
+  aspect-ratio: 1200 / 630;
+  border-radius: 22px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ffd23f, #ff9a2e 55%, #ff5a2e);
+}
+.registration-redesign .bnr img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.registration-redesign .bnr .bt {
+  position: absolute;
+  left: 18px;
+  bottom: 16px;
+  right: 18px;
+  color: #1d1405;
+  font-weight: 600;
+  font-size: 34px;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.registration-redesign .urow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.registration-redesign .urow small {
+  color: var(--mute);
+  font-size: 13px;
+  margin-left: auto;
+}
+
+.registration-redesign .lrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.registration-redesign .lgo {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 600;
+  font-size: 21px;
+  flex: none;
+  background: linear-gradient(135deg, #6fa8ff, #5b55e8);
+}
+.registration-redesign .lgo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Preview */
+.registration-redesign .pvw {
+  position: sticky;
+  top: 16px;
+  border-radius: 32px;
+  background: var(--ink);
+  padding: 16px;
+  color: #fff;
+}
+
+.registration-redesign .pvh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 6px 12px;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 15px;
+}
+.registration-redesign .pvh .bp {
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.registration-redesign .pg {
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  border-radius: 22px;
+  background: var(--shell);
+  color: var(--text);
+  padding: 12px;
+  scrollbar-width: thin;
+}
+
+.registration-redesign .pt {
+  margin: 14px 4px 4px;
+  font-size: 26px;
+  line-height: 1.08;
+  font-weight: 500;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.registration-redesign .ps {
+  margin: 0 4px 8px;
+  color: var(--mute);
+  font-size: 15px;
+}
+.registration-redesign .pd {
+  margin: 0 4px 12px;
+  color: var(--mute);
+  font-size: 14px;
+  white-space: pre-line;
+}
+
+.registration-redesign .hst {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--card);
+  margin-bottom: 10px;
+}
+.registration-redesign .hst .lgo {
+  width: 44px;
+  height: 44px;
+  font-size: 16px;
+}
+.registration-redesign .hst .hn {
+  flex: 1;
+  min-width: 0;
+}
+.registration-redesign .hst b {
+  display: block;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.registration-redesign .hst small {
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.registration-redesign .ver {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--ok-bg);
+  color: var(--ok);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.registration-redesign .soc {
+  display: flex;
+  gap: 6px;
+}
+.registration-redesign .soc a {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--soft);
+  display: grid;
+  place-items: center;
+  color: var(--blue);
+}
+
+.registration-redesign .inf {
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: var(--card);
+  margin-bottom: 10px;
+}
+.registration-redesign .inf > div {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14.5px;
+}
+.registration-redesign .inf > div:last-child {
+  border: 0;
+}
+.registration-redesign .inf .i {
+  color: var(--blue);
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+.registration-redesign .inf small {
+  display: block;
+  color: var(--mute);
+  font-size: 12.5px;
+}
+
+.registration-redesign .blk {
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--card);
+  margin-bottom: 10px;
+}
+.registration-redesign .blk h4 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.registration-redesign .cl {
+  color: var(--mute);
+  font-size: 14px;
+  white-space: pre-line;
+}
+
+.registration-redesign .wab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 44px;
+  border-radius: 99px;
+  background: var(--wa);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14.5px;
+  margin-bottom: 10px;
+}
+
+.registration-redesign .savebar {
+  position: sticky;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 10px 10px 10px 22px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 18px 40px -10px rgb(0 0 0 / 0.45);
+  z-index: 6;
+}
+.registration-redesign .savebar .dw {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffb020;
+}
+.registration-redesign .savebar .sp {
+  flex: 1;
+}
+
+.registration-redesign .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--card);
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  transition:
+    transform 0.18s,
+    opacity 0.2s;
+  cursor: pointer;
+}
+.registration-redesign .btn.b {
+  background: var(--blue);
+  color: #fff;
+  font-weight: 600;
+}
+.registration-redesign .btn.g {
+  background: var(--soft);
+}
+.registration-redesign .btn.o {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.registration-redesign .btn.sm {
+  height: 40px;
+  padding: 0 18px;
+  font-size: 14.5px;
+}
+.registration-redesign .btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1180px) {
+  .registration-redesign .ed {
+    grid-template-columns: 1fr;
+  }
+  .registration-redesign .pvw {
+    position: static;
+  }
+  .registration-redesign .pg {
+    max-height: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .registration-redesign .r2 {
+    grid-template-columns: 1fr;
+  }
+}
+.registration-redesign .savebar .btn.g {
+  background: var(--ink);
+  color: var(--rd-on-ink);
+}

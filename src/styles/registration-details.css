@@ -1,0 +1,617 @@
+/* Exact supplied registration Details composition, isolated from other pages. */
+.registration-details-reference {
+  --rd-shell: #f4f4f5;
+  --rd-card: #fff;
+  --rd-soft: #f3f3f4;
+  --rd-text: #232325;
+  --rd-mute: #85858c;
+  --rd-line: #ebebed;
+  --rd-ink: #2d2d2f;
+  --rd-blue: #3d8bff;
+  --rd-on-ink: #fff;
+  --rd-ok: #17a053;
+  --rd-ok-bg: #e0f5e9;
+  --rd-wa: #128c4a;
+  --rd-bad: #d9453a;
+  --rd-warning: #ffb020;
+  --rd-shadow: 0 18px 40px -10px rgb(0 0 0 / 0.45);
+  color: var(--rd-text);
+  font-family: "Inter Tight Variable", "Inter Tight", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.dark .registration-details-reference {
+  --rd-shell: #0e0e11;
+  --rd-card: #17171b;
+  --rd-soft: #202025;
+  --rd-text: #f2f2f4;
+  --rd-mute: #8e8e97;
+  --rd-line: #26262c;
+  --rd-ink: #2e2e35;
+  --rd-ok: #4cc582;
+  --rd-ok-bg: #15301f;
+  --rd-bad: #ff7a6e;
+}
+.registration-details-reference .rd-note {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  border-radius: 24px;
+  background: var(--rd-card);
+  font-size: 15px;
+  color: var(--rd-mute);
+}
+.registration-details-reference .rd-note strong {
+  color: var(--rd-text);
+  font-weight: 500;
+}
+.registration-details-reference .rd-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--rd-ink);
+  color: var(--rd-on-ink);
+}
+.registration-details-reference .rd-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.registration-details-reference .rd-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.registration-details-reference .rd-edit-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.registration-details-reference .rd-edit-column > section {
+  background: var(--rd-card);
+  border: 0;
+  border-radius: 28px;
+  padding: 22px 24px;
+}
+.registration-details-reference .rd-edit-column > section > div:first-child {
+  align-items: start;
+  margin-bottom: 6px;
+}
+.registration-details-reference .rd-edit-column h3 {
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0;
+  gap: 12px;
+  align-items: start;
+}
+.registration-details-reference .rd-edit-column h3 > span:first-child:not(:last-child) {
+  order: 2;
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--rd-on-ink);
+  background: var(--rd-ink);
+}
+.registration-details-reference .rd-edit-column h3 > span:last-child {
+  white-space: normal;
+  max-width: 130px;
+}
+.registration-details-reference .rd-edit-column h3 svg {
+  width: 18px;
+  height: 18px;
+}
+.registration-details-reference .rd-edit-column p {
+  color: var(--rd-mute);
+  font-size: 14px;
+}
+.registration-details-reference label {
+  color: var(--rd-text);
+  font-size: 14.5px;
+  font-weight: 500;
+  margin-left: 4px;
+}
+.registration-details-reference input:not([type="file"]),
+.registration-details-reference textarea {
+  height: 50px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--rd-soft);
+  color: var(--rd-text);
+  padding: 0 18px;
+  box-shadow: none;
+  font-size: 15px;
+}
+.registration-details-reference textarea {
+  height: auto;
+  min-height: 96px;
+  padding: 14px 18px;
+  border-radius: 22px;
+}
+.registration-details-reference input::placeholder,
+.registration-details-reference textarea::placeholder {
+  color: var(--rd-mute);
+}
+.registration-details-reference input:focus-visible,
+.registration-details-reference textarea:focus-visible {
+  outline: 2px solid var(--rd-blue);
+  outline-offset: 0;
+}
+.registration-details-reference [aria-invalid="true"] {
+  outline: 2px solid var(--rd-bad);
+}
+.registration-details-reference [data-slot="switch"] {
+  width: 56px;
+  height: 32px;
+  background: var(--rd-line);
+}
+.registration-details-reference [data-slot="switch"][data-state="checked"] {
+  background: var(--rd-ok);
+}
+.registration-details-reference [data-slot="switch-thumb"] {
+  width: 24px;
+  height: 24px;
+  background: var(--rd-on-ink);
+}
+.registration-details-reference [data-slot="switch-thumb"][data-state="checked"] {
+  transform: translateX(26px);
+}
+.registration-details-reference button:not([role="switch"]) {
+  height: 40px;
+  border-radius: 99px;
+  padding: 0 18px;
+  font-size: 14.5px;
+}
+.registration-details-reference .rd-edit-column button:not([role="switch"]) {
+  border-color: var(--rd-line);
+}
+.registration-details-reference .rd-social-sharing > button[aria-expanded] {
+  height: auto;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 0;
+}
+.registration-details-reference .rd-social-sharing h3 > span:last-child {
+  max-width: none;
+  overflow-wrap: anywhere;
+}
+.registration-details-reference .rd-social-sharing > p {
+  margin-top: 12px;
+}
+.registration-details-reference .rd-edit-column > section:first-child > div > img {
+  border: 0;
+  border-radius: 22px;
+}
+.registration-details-reference .rd-event-group {
+  background: var(--rd-soft);
+  border-radius: 24px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.registration-details-reference .rd-event-group h4 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  margin-bottom: 12px;
+  font-size: 15.5px;
+}
+.registration-details-reference .rd-event-group h4 svg {
+  width: 32px;
+  height: 32px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--rd-ink);
+  color: var(--rd-on-ink);
+}
+.registration-details-reference .rd-event-group input,
+.registration-details-reference .rd-event-group textarea {
+  background: var(--rd-card);
+}
+.registration-details-reference .rd-host-logo {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--rd-soft);
+}
+.registration-details-reference .rd-host-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.registration-details-reference .rd-host-name {
+  flex: 1;
+  min-width: 0;
+}
+.registration-details-reference .rd-host-name strong {
+  display: block;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.registration-details-reference small {
+  display: block;
+  color: var(--rd-mute);
+  font-size: 12.5px;
+}
+.registration-details-reference .rd-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--rd-ok-bg);
+  color: var(--rd-ok);
+  font-size: 10px;
+  font-weight: 600;
+}
+.registration-details-reference .rd-verified svg {
+  width: 13px;
+  height: 13px;
+}
+.registration-details-reference .rd-social {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.registration-details-reference .rd-social a {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--rd-blue);
+  background: var(--rd-soft);
+}
+.registration-details-reference .rd-social svg {
+  width: 16px;
+  height: 16px;
+}
+.registration-details-reference .rd-whatsapp {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  border-radius: 99px;
+  padding: 10px;
+  background: var(--rd-wa);
+  color: var(--rd-on-ink);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.registration-details-reference .rd-whatsapp svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.registration-details-reference .rd-savebar {
+  position: sticky;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 10px 10px 10px 22px;
+  border-radius: 99px;
+  background: var(--rd-ink);
+  color: var(--rd-on-ink);
+  box-shadow: var(--rd-shadow);
+  z-index: 6;
+}
+.registration-details-reference .rd-savebar > span:first-child {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--rd-warning);
+  flex: none;
+}
+.registration-details-reference .rd-savebar .rd-save-label {
+  flex: 1;
+  font-size: 14px;
+}
+.registration-details-reference .rd-savebar button {
+  height: 44px;
+  color: var(--rd-on-ink);
+}
+.registration-details-reference .rd-savebar button:last-child {
+  background: var(--rd-blue);
+}
+@media (max-width: 560px) {
+  .registration-details-reference .rd-edit-column > section {
+    padding: 18px;
+  }
+  .registration-details-reference .rd-savebar {
+    bottom: 84px;
+    padding-left: 16px;
+    flex-wrap: wrap;
+  }
+  .registration-details-reference .rd-save-label {
+    display: none;
+  }
+  .registration-details-reference .rd-savebar button {
+    flex: 1;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .registration-details-reference .rd-event-group {
+    padding: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes registration-details-enter {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  .registration-details-reference .rd-edit-column > section {
+    animation: registration-details-enter 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+/* Dark mode: fields must read as fields before focus. Inputs inside soft
+ * panels lift above the panel and carry a visible resting edge. */
+.dark
+  .registration-details-reference
+  input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+.dark .registration-details-reference textarea {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+}
+.dark
+  .registration-details-reference
+  .pan
+  input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+.dark .registration-details-reference .pan textarea,
+.dark .registration-details-reference .rd-event-group input,
+.dark .registration-details-reference .rd-event-group textarea {
+  background: #2c2c35;
+}
+
+/* Supplied Content section; all styles isolated from other event editors. */
+.registration-details-reference .rd-content-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.registration-details-reference .rd-content-header .rd-icon {
+  width: 42px;
+  height: 42px;
+}
+.registration-details-reference .rd-content-editor {
+  padding: 16px;
+  border-radius: 26px;
+  background: var(--rd-soft);
+  margin-bottom: 12px;
+  min-width: 0;
+}
+.registration-details-reference .rd-content-editor:last-child {
+  margin-bottom: 0;
+}
+.registration-details-reference .rd-content-editor > label {
+  display: block;
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 500;
+}
+.registration-details-reference .rd-content .md-toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 99px;
+  background: var(--rd-card);
+  margin-bottom: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.registration-details-reference .rd-content .md-toolbar::-webkit-scrollbar {
+  display: none;
+}
+.registration-details-reference .rd-content .md-toolbar button {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--rd-mute);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.registration-details-reference .rd-content .md-toolbar button:hover {
+  background: var(--rd-soft);
+  color: var(--rd-text);
+}
+.registration-details-reference .rd-content .md-toolbar button[aria-pressed="true"] {
+  background: var(--rd-ink);
+  color: var(--rd-on-ink);
+}
+.registration-details-reference .rd-content .md-toolbar svg {
+  width: 18px;
+  height: 18px;
+}
+.registration-details-reference .rd-content-separator {
+  width: 1px;
+  height: 22px;
+  background: var(--rd-line);
+  margin: 0 6px;
+  flex: none;
+}
+.registration-details-reference .rd-content-surface {
+  padding: 16px 18px;
+  border-radius: 22px;
+  background: var(--rd-card);
+  max-height: 460px;
+}
+.registration-details-reference .rd-content-surface:focus-within {
+  box-shadow: 0 0 0 2px var(--rd-blue);
+}
+.registration-details-reference .rd-content .md-live {
+  min-height: 138px;
+  outline: 0;
+  cursor: text;
+}
+.registration-details-reference .rd-content .md-content {
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  color: var(--rd-text);
+}
+.registration-details-reference .rd-content .md-content p {
+  margin: 0 0 10px;
+  color: var(--rd-text);
+  font-size: inherit;
+}
+.registration-details-reference .rd-content .md-content :is(h1, h2, h3, h4, h5) {
+  margin: 14px 0 6px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.registration-details-reference .rd-content .md-content :is(h1, .md-h1) {
+  font-size: 20px;
+}
+.registration-details-reference .rd-content .md-content :is(h2, .md-h2) {
+  font-size: 17px;
+}
+.registration-details-reference .rd-content .md-content :is(h3, .md-h3) {
+  font-size: 15px;
+}
+.registration-details-reference .rd-content .md-content > :first-child {
+  margin-top: 0;
+}
+.registration-details-reference .rd-content .md-content > :last-child {
+  margin-bottom: 0;
+}
+.registration-details-reference .rd-content .md-content :is(ul, ol) {
+  margin: 0 0 10px;
+  padding-left: 22px;
+}
+.registration-details-reference .rd-content .md-content ul {
+  list-style: disc;
+}
+.registration-details-reference .rd-content .md-content ol {
+  list-style: decimal;
+}
+.registration-details-reference .rd-content .md-content li {
+  margin: 3px 0;
+}
+.registration-details-reference .rd-content .md-content blockquote {
+  margin: 0 0 10px;
+  padding: 6px 14px;
+  border-left: 3px solid var(--rd-blue);
+  background: var(--rd-soft);
+  border-radius: 0 12px 12px 0;
+  color: var(--rd-mute);
+}
+.registration-details-reference .rd-content .md-content code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.88em;
+  padding: 2px 6px;
+  border-radius: 7px;
+  background: var(--rd-soft);
+}
+.registration-details-reference .rd-content .md-content pre {
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--rd-ink);
+  color: var(--rd-on-ink);
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+.registration-details-reference .rd-content .md-content pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+.registration-details-reference .rd-content .md-live p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+}
+.registration-details-reference .rd-content .md-live:has(> p:only-child > br:only-child)::before {
+  content: attr(data-placeholder);
+  color: var(--rd-mute);
+  pointer-events: none;
+  float: left;
+  height: 0;
+}
+.registration-details-reference .rd-content-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.registration-details-reference :is(.rd-content-count, .rd-content-status) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 13px;
+  border-radius: 99px;
+  font-size: 13px;
+}
+.registration-details-reference .rd-content-count {
+  background: var(--rd-card);
+  color: var(--rd-mute);
+}
+.registration-details-reference .rd-content-status {
+  background: var(--rd-ok-bg);
+  color: var(--rd-ok);
+  font-weight: 500;
+}
+.registration-details-reference .rd-content-status.more {
+  background: color-mix(in srgb, var(--rd-blue) 14%, transparent);
+  color: var(--rd-blue);
+}
+.registration-details-reference .rd-content-status svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.registration-details-reference .rd-content-measure {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 340px;
+  visibility: hidden;
+  pointer-events: none;
+}
+.registration-details-reference .rd-content-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 560px) {
+  .registration-details-reference .rd-content-editor {
+    padding: 12px;
+  }
+  .registration-details-reference .rd-content-header .ct {
+    font-size: 26px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .registration-details-reference .rd-content .md-toolbar button {
+    transition: none;
+  }
+}

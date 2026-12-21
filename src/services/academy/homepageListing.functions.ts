@@ -1,0 +1,191 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+export type HomepageSubmissionStatus =
+  "pending" | "changes_requested" | "rejected" | "approved" | "withdrawn" | "expired";
+export type HomepagePublicationState = "unpublished" | "scheduled" | "published";
+export type HomepageAdminBucket =
+  "pending" | "changes_requested" | "approved" | "scheduled" | "published" | "rejected" | "expired";
+
+export interface HomepageSubmission {
+  id: string;
+  tournament_id: string;
+  status: HomepageSubmissionStatus;
+  publication_state: HomepagePublicationState;
+  requested_at: string;
+  reviewed_at: string | null;
+  rejection_reason: string | null;
+  display_from: string | null;
+  display_until: string | null;
+  published_at: string | null;
+  withdrawn_at: string | null;
+  history: { action: string; occurred_at: string; reason?: string | null }[];
+}
+
+export interface HomepageAdminListing extends Omit<HomepageSubmission, "history"> {
+  academy_id: string;
+  admin_notes: string | null;
+  tournament_name: string;
+  slug: string;
+  pairing_system: string;
+  num_rounds: number;
+  tournament_status: string;
+  is_public: boolean;
+  start_date: string | null;
+  end_date: string | null;
+  venue: string | null;
+  city: string | null;
+  academy_name: string;
+  academy_logo: string | null;
+  registration_available: boolean;
+  total_count: number;
+}
+
+interface RpcResult<T> {
+  data: T | null;
+  error: { message: string } | null;
+}
+
+async function rpc<T>(client: unknown, name: string, args: Record<string, unknown>): Promise<T> {
+  const invoke = (
+    client as {
+      rpc: (functionName: string, parameters: Record<string, unknown>) => Promise<RpcResult<T>>;
+    }
+  ).rpc;
+  const { data, error } = await invoke.call(client, name, args);
+  if (error) throw new Error(error.message);
+  return data as T;
+}
+
+const tournamentIdSchema = z.object({ tournamentId: z.guid() });
+const submissionIdSchema = z.object({ submissionId: z.guid() });
+const adminBucketSchema = z.object({
+  bucket: z.enum([
+    "pending",
+    "changes_requested",
+    "approved",
+    "scheduled",
+    "published",
+    "rejected",
+    "expired",
+  ]),
+  limit: z.number().int().min(1).max(100).default(25),
+  offset: z.number().int().min(0).max(100_000).default(0),
+});
+
+export const getAcademyHomepageSubmission = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => tournamentIdSchema.parse(data))
+  .handler(async ({ data, context }): Promise<HomepageSubmission | null> => {
+    const rows = await rpc<HomepageSubmission[]>(context.supabase, "academy_homepage_submission", {
+      _tournament_id: data.tournamentId,
+    });
+    return rows[0] ?? null;
+  });
+
+export const requestHomepageListing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => tournamentIdSchema.parse(data))
+  .handler(async ({ data, context }) =>
+    rpc<string>(context.supabase, "academy_request_homepage_listing", {
+      _tournament_id: data.tournamentId,
+    }),
+  );
+
+export const resubmitHomepageListing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => submissionIdSchema.parse(data))
+  .handler(async ({ data, context }) =>
+    rpc<null>(context.supabase, "academy_resubmit_homepage_listing", {
+      _submission_id: data.submissionId,
+    }),
+  );
+
+export const withdrawHomepageListing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => submissionIdSchema.parse(data))
+  .handler(async ({ data, context }) =>
+    rpc<null>(context.supabase, "academy_withdraw_homepage_listing", {
+      _submission_id: data.submissionId,
+    }),
+  );
+
+export const listAdminHomepageListings = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => adminBucketSchema.parse(data))
+  .handler(async ({ data, context }): Promise<HomepageAdminListing[]> =>
+    rpc<HomepageAdminListing[]>(context.supabase, "admin_homepage_listings", {
+      _bucket: data.bucket,
+      _limit: data.limit,
+      _offset: data.offset,
+    }),
+  );
+
+const reviewInputSchema = z.object({
+  submissionId: z.guid(),
+  decision: z.enum(["changes_requested", "rejected", "approved"]),
+  reason: z.string().trim().max(2000).optional().default(""),
+  adminNotes: z.string().trim().max(4000).optional().default(""),
+});
+
+export const reviewHomepageListing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => reviewInputSchema.parse(data))
+  .handler(async ({ data, context }) =>
+    rpc<null>(context.supabase, "admin_review_homepage_listing", {
+      _submission_id: data.submissionId,
+      _decision: data.decision,
+      _reason: data.reason || null,
+      _admin_notes: data.adminNotes || null,
+    }),
+  );
+
+const publicationInputSchema = z
+  .object({
+    submissionId: z.guid(),
+    action: z.enum(["publish", "schedule", "unpublish"]),
+    displayFrom: z.iso.datetime({ offset: true }).nullable().optional().default(null),
+    displayUntil: z.iso.datetime({ offset: true }).nullable().optional().default(null),
+  })
+  .refine(
+    (value) =>
+      value.action !== "schedule" ||
+      (value.displayFrom !== null && value.displayFrom !== undefined),
+    { message: "Choose a scheduled publication date.", path: ["displayFrom"] },
+  );
+
+export const publishHomepageListing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => publicationInputSchema.parse(data))
+  .handler(async ({ data, context }) =>
+    rpc<null>(context.supabase, "admin_publish_homepage_listing", {
+      _submission_id: data.submissionId,
+      _action: data.action,
+      _display_from: data.displayFrom,
+      _display_until: data.displayUntil,
+    }),
+  );
+
+export interface HomepageReviewHistoryEntry {
+  id: string;
+  action: string;
+  actor_user_id: string | null;
+  actor_name: string | null;
+  occurred_at: string;
+  metadata: {
+    reason?: string | null;
+    display_from?: string | null;
+    display_until?: string | null;
+    tournament_status?: string | null;
+  };
+}
+
+export const getAdminHomepageListingHistory = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => submissionIdSchema.parse(data))
+  .handler(async ({ data, context }): Promise<HomepageReviewHistoryEntry[]> =>
+    rpc<HomepageReviewHistoryEntry[]>(context.supabase, "admin_homepage_listing_history", {
+      _submission_id: data.submissionId,
+    }),
+  );

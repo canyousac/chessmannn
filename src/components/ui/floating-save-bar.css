@@ -1,0 +1,18 @@
+/* The scope adds Players tokens without trapping sticky in a bar-height box. */
+.floating-save-scope {
+  display: contents;
+}
+/* Mobile keeps the full save pill: the label stays visible so the save
+   options match the desktop popup instead of collapsing to an icon. */
+@media (max-width: 560px) {
+  .event-players-reference .floating-save-bar .floating-save-button {
+    order: 2;
+  }
+}
+.event-players-reference .floating-save-bar .floating-save-label {
+  white-space: nowrap;
+}
+
+/* Mobile keeps the full save pill: the label stays visible so the save
+   options match the desktop popup instead of collapsing to an icon. */
+

@@ -1,0 +1,507 @@
+/* Uploaded Entry fee & rules reference; scoped to avoid changing other editors. */
+.entry-fee-rules {
+  --ef-card: oklch(1 0 0);
+  --ef-soft: oklch(0.965 0.002 285);
+  --ef-text: oklch(0.258 0.004 285);
+  --ef-mute: oklch(0.62 0.012 285);
+  --ef-line: oklch(0.935 0.003 285);
+  --ef-ink: oklch(0.3 0.003 285);
+  --ef-on-ink: oklch(0.99 0 0);
+  --ef-blue: oklch(0.65 0.19 255);
+  --ef-success: oklch(0.61 0.16 152);
+  --ef-success-bg: oklch(0.955 0.04 152);
+  --ef-warn: var(--warning);
+  --ef-warn-bg: color-mix(in oklch, var(--warning) 14%, var(--ef-card));
+  --ef-error: var(--destructive);
+  --ef-error-bg: color-mix(in oklch, var(--destructive) 12%, var(--ef-card));
+  color: var(--ef-text);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  letter-spacing: 0;
+}
+.dark .entry-fee-rules {
+  --ef-card: oklch(0.205 0.008 285);
+  --ef-soft: oklch(0.245 0.01 285);
+  --ef-text: oklch(0.96 0.003 285);
+  --ef-mute: oklch(0.66 0.012 285);
+  --ef-line: oklch(0.275 0.01 285);
+  --ef-ink: oklch(0.29 0.012 285);
+  --ef-success: oklch(0.74 0.15 152);
+  --ef-success-bg: oklch(0.28 0.055 152);
+}
+.entry-fee-rules .ef-card {
+  background: var(--ef-card);
+  border: 0;
+  border-radius: 28px;
+  box-shadow: none;
+  padding: 22px 24px;
+  gap: 0;
+}
+.entry-fee-rules .ef-card-header {
+  padding: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.entry-fee-rules .ef-icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ef-ink);
+  color: var(--ef-on-ink);
+  display: grid;
+  place-items: center;
+}
+.entry-fee-rules .ef-card-title {
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.entry-fee-rules .ef-card-description {
+  color: var(--ef-mute);
+  font-size: 14.5px;
+  line-height: 1.45;
+  margin-top: 6px;
+}
+.entry-fee-rules .ef-card-content {
+  padding: 0;
+}
+.entry-fee-rules .ef-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.entry-fee-rules .ef-fields {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.entry-fee-rules .ef-money-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.entry-fee-rules .ef-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.entry-fee-rules label {
+  color: var(--ef-text);
+  font-size: 14.5px;
+  font-weight: 500;
+  margin-left: 4px;
+}
+.entry-fee-rules input,
+.entry-fee-rules textarea,
+.entry-fee-rules [role="combobox"] {
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ef-soft);
+  color: var(--ef-text);
+  padding: 0 18px;
+  font-size: 15px;
+  box-shadow: none;
+}
+.entry-fee-rules [role="combobox"] > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.entry-fee-rules textarea {
+  height: auto;
+  min-height: 96px;
+  padding: 14px 18px;
+  border-radius: 22px;
+  resize: vertical;
+}
+.entry-fee-rules input:focus-visible,
+.entry-fee-rules textarea:focus-visible,
+.entry-fee-rules [role="combobox"]:focus-visible {
+  outline: 2px solid var(--ef-blue);
+  outline-offset: 2px;
+}
+.entry-fee-rules .ef-prefix {
+  position: relative;
+}
+.entry-fee-rules .ef-prefix > span {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-weight: 600;
+  color: var(--ef-mute);
+}
+.entry-fee-rules .ef-prefix input {
+  padding-left: 44px;
+}
+.entry-fee-rules .ef-ask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 24px;
+  padding: 12px 16px;
+  color: var(--ef-blue);
+  background: color-mix(in oklch, var(--ef-blue) 12%, var(--ef-card));
+  font-size: 15px;
+}
+.entry-fee-rules .ef-ask svg {
+  flex: none;
+}
+.entry-fee-rules .ef-ask[data-free="true"] {
+  color: var(--ef-success);
+  background: var(--ef-success-bg);
+}
+.entry-fee-rules .ef-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--ef-soft);
+}
+.entry-fee-rules .ef-switch-row p {
+  font-size: 16px;
+  font-weight: 500;
+}
+.entry-fee-rules small,
+.entry-fee-rules .ef-hint {
+  color: var(--ef-mute);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.entry-fee-rules [data-slot="switch"] {
+  flex: none;
+}
+.entry-fee-rules [data-slot="switch"][data-state="checked"] {
+  background: var(--ef-success);
+}
+.entry-fee-rules .ef-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.entry-fee-rules .ef-toolbar-actions,
+.entry-fee-rules .ef-status-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.entry-fee-rules .ef-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--ef-success-bg);
+  color: var(--ef-success);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13.5px;
+}
+.entry-fee-rules .ef-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.entry-fee-rules .ef-status[data-status="closed"] {
+  background: var(--ef-error-bg);
+  color: var(--ef-error);
+}
+.entry-fee-rules .ef-status[data-status="draft"] {
+  background: var(--ef-warn-bg);
+  color: var(--ef-warn);
+}
+.entry-fee-rules .ef-toolbar button {
+  border-radius: 999px;
+  min-height: 44px;
+  padding-inline: 20px;
+}
+.entry-fee-rules .ef-rules-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.entry-fee-rules .ef-rule-group {
+  background: var(--ef-soft);
+  border-radius: 24px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.entry-fee-rules .ef-rule-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15.5px;
+  font-weight: 500;
+}
+.entry-fee-rules .ef-rule-heading .ef-icon {
+  width: 32px;
+  height: 32px;
+}
+.entry-fee-rules .ef-rule-group input,
+.entry-fee-rules .ef-rule-group textarea,
+.entry-fee-rules .ef-rule-group [role="combobox"] {
+  background: var(--ef-card);
+}
+/* Dark mode: keep fields identifiable without focus — soft outline on every
+   field, and a lighter fill for fields nested inside soft rule panels. */
+.dark .entry-fee-rules input,
+.dark .entry-fee-rules textarea,
+.dark .entry-fee-rules [role="combobox"] {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+}
+.dark .entry-fee-rules .ef-rule-group input,
+.dark .entry-fee-rules .ef-rule-group textarea,
+.dark .entry-fee-rules .ef-rule-group [role="combobox"] {
+  background: oklch(0.29 0.012 285);
+}
+.entry-fee-rules .ef-rule-group .ef-switch-row {
+  padding: 0;
+}
+.entry-fee-rules .ef-rule-wide {
+  grid-column: 1 / -1;
+}
+.entry-fee-rules .ef-seats {
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--ef-soft);
+  margin-bottom: 12px;
+}
+.entry-fee-rules .ef-seats-heading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+.entry-fee-rules .ef-seats-heading span {
+  color: var(--ef-mute);
+}
+.entry-fee-rules .ef-seats progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--ef-card);
+}
+.entry-fee-rules .ef-seats progress::-webkit-progress-bar {
+  background: var(--ef-card);
+}
+.entry-fee-rules .ef-seats progress::-webkit-progress-value {
+  background: var(--ef-blue);
+  border-radius: 999px;
+}
+.entry-fee-rules .ef-seats progress::-moz-progress-bar {
+  background: var(--ef-blue);
+}
+@media (max-width: 600px) {
+  .entry-fee-rules .ef-card {
+    padding: 18px;
+  }
+  .entry-fee-rules .ef-card-title {
+    font-size: 28px;
+  }
+  .entry-fee-rules .ef-money-fields,
+  .entry-fee-rules .ef-rules-grid {
+    grid-template-columns: 1fr;
+  }
+  .entry-fee-rules .ef-rule-group {
+    padding: 14px;
+  }
+}
+
+/* Form Details bento layout: compact fees and rules, with a single status tile. */
+.entry-fee-rules .ef-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+.entry-fee-rules .ef-fee-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.entry-fee-rules .ef-card {
+  border: 1px solid var(--ef-line);
+  border-radius: 22px;
+  padding: 20px;
+}
+.entry-fee-rules .ef-card-header {
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.entry-fee-rules .ef-card-title {
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 500;
+}
+.entry-fee-rules .ef-card-description {
+  font-size: 13px;
+  margin-top: 4px;
+}
+.entry-fee-rules .ef-icon {
+  width: 36px;
+  height: 36px;
+}
+.entry-fee-rules .ef-rules-card .ef-rules-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.entry-fee-rules .ef-rule-group {
+  background: var(--ef-card);
+  border: 1px solid var(--ef-line);
+  border-radius: 18px;
+  padding: 16px;
+}
+.entry-fee-rules .ef-rule-group .ef-switch-row {
+  padding: 0;
+}
+.entry-fee-rules .ef-rule-wide {
+  grid-column: 1 / -1;
+}
+.entry-fee-rules .ef-registration-summary {
+  position: sticky;
+  top: 18px;
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px;
+  border: 1px solid var(--ef-line);
+  border-radius: 22px;
+  background: var(--ef-ink);
+  color: var(--ef-on-ink);
+}
+.entry-fee-rules .ef-summary-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  color: rgb(255 255 255 / 0.68);
+  font-size: 12px;
+}
+.entry-fee-rules .ef-summary-count {
+  font-size: clamp(40px, 5vw, 56px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ef-on-ink);
+}
+.entry-fee-rules .ef-summary-caption {
+  margin-top: 6px;
+  color: rgb(255 255 255 / 0.68);
+  font-size: 13px;
+}
+.entry-fee-rules .ef-summary-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 7px;
+  color: var(--ef-on-ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.entry-fee-rules .ef-summary-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.entry-fee-rules .ef-event-fee-setup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--ef-line);
+  border-radius: 22px;
+  background: var(--ef-card);
+}
+.entry-fee-rules .ef-event-fee-setup h2 {
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 500;
+}
+.entry-fee-rules .ef-event-fee-setup p {
+  margin-top: 4px;
+  color: var(--ef-mute);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.entry-fee-rules .ef-delete-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  border-color: color-mix(in oklch, var(--ef-error) 24%, var(--ef-line));
+  background: var(--ef-error-bg);
+}
+.entry-fee-rules .ef-delete-copy {
+  min-width: 0;
+  flex: 1 1 260px;
+}
+.entry-fee-rules .ef-delete-card .ef-card-description {
+  max-width: 62ch;
+}
+@media (max-width: 760px) {
+  .entry-fee-rules .ef-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .entry-fee-rules .ef-registration-summary {
+    position: static;
+    min-height: 180px;
+  }
+}
+@media (max-width: 600px) {
+  .entry-fee-rules .ef-card {
+    padding: 16px;
+    border-radius: 20px;
+  }
+  .entry-fee-rules .ef-card-title {
+    font-size: 20px;
+  }
+  .entry-fee-rules .ef-rules-card .ef-rules-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .entry-fee-rules .ef-rule-wide {
+    grid-column: auto;
+  }
+  .entry-fee-rules .ef-registration-summary {
+    min-height: 170px;
+    padding: 18px;
+  }
+  .entry-fee-rules .ef-event-fee-setup {
+    align-items: stretch;
+    padding: 16px;
+  }
+  .entry-fee-rules .ef-event-fee-setup button {
+    width: 100%;
+  }
+}

@@ -1,0 +1,850 @@
+.rounds-reference .rounds-tabs {
+  margin-block: 14px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.rounds-reference .rounds-tabs::-webkit-scrollbar {
+  display: none;
+}
+.rounds-reference .rounds-tab {
+  min-height: 38px;
+  padding-inline: 16px;
+  border: 0;
+  background: var(--muted);
+  color: var(--text-secondary);
+  border-radius: 999px;
+  letter-spacing: 0;
+}
+.rounds-reference .rounds-tab[aria-selected="true"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.rounds-tab-dot {
+  width: 9px;
+  height: 9px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  flex: none;
+  opacity: 0.7;
+}
+.rounds-tab-dot-published {
+  background: var(--success);
+  border: 0;
+  opacity: 1;
+}
+.rounds-tab-dot-in_progress {
+  background: var(--primary);
+  border: 0;
+  opacity: 1;
+}
+.rounds-reference .rounds-tab-check {
+  color: var(--success);
+  width: 12px;
+  height: 12px;
+}
+.rounds-tab-status {
+  font-weight: 500;
+  opacity: 0.8;
+}
+.rounds-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rounds-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.rounds-reference .rounds-heading h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+  flex: none;
+}
+.rounds-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.rounds-summary-info {
+  min-width: 0;
+  flex: 1;
+}
+.rounds-summary {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.rounds-ring {
+  --bye: oklch(0.6 0.22 293);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 50%;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+  width: 60px;
+  height: 60px;
+  flex: none;
+}
+.rounds-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.rounds-ring circle {
+  fill: none;
+  stroke-width: 4;
+}
+.rounds-ring-track {
+  stroke: var(--border);
+}
+.rounds-ring-progress {
+  stroke: var(--primary);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.3s;
+}
+.rounds-ring-bye {
+  stroke: var(--bye);
+  transition:
+    stroke-dasharray 0.3s,
+    stroke-dashoffset 0.3s;
+}
+.rounds-ring:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 40%, transparent);
+}
+.rounds-ring-tip {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 10px);
+  z-index: 30;
+  display: block;
+  min-width: 178px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  box-shadow: var(--elevation-lg, 0 12px 32px rgb(0 0 0 / 0.18));
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px) scale(0.97);
+  transform-origin: 12px 0;
+  pointer-events: none;
+  transition:
+    opacity 0.18s,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s 0.3s;
+}
+.rounds-ring:focus-visible .rounds-ring-tip,
+.rounds-ring.open .rounds-ring-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+@media (hover: hover) {
+  .rounds-ring:hover .rounds-ring-tip {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+}
+.rounds-ring-tip-head {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  margin-bottom: 8px;
+}
+.rounds-ring-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 0;
+  white-space: nowrap;
+}
+.rounds-ring-tip-row i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+.rounds-ring-tip-row span {
+  flex: 1;
+  color: var(--text-secondary);
+}
+.rounds-ring-tip-row em {
+  font-style: normal;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rounds-ring-tip-pending {
+  background: var(--border);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.rounds-ring-tip-none span {
+  color: var(--muted-foreground);
+}
+.rounds-ring-value {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rounds-ring-value small {
+  margin-left: 1px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+}
+.rounds-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.rounds-reference .rounds-actions button,
+.rounds-reference .rounds-edit-mobile button {
+  min-height: 40px;
+  height: auto;
+  border-radius: 999px;
+  padding-inline: 16px;
+  letter-spacing: 0;
+}
+.rounds-reference .rounds-actions button[aria-haspopup="menu"] {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: var(--muted);
+  flex: none;
+}
+.rounds-edit-mobile {
+  margin-left: auto;
+  flex: none;
+}
+.rounds-edit-desktop {
+  display: none;
+}
+.rounds-lock {
+  margin-top: 10px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.rounds-timer-region:empty {
+  display: none;
+}
+.rounds-timer-region {
+  width: 100%;
+  max-width: 420px;
+}
+.rounds-timer {
+  background: var(--muted);
+  border-radius: 18px;
+  padding: 10px 12px 12px 14px;
+}
+.rounds-timer-top,
+.rounds-timer-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.rounds-timer-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+}
+.rounds-timer-caption i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: rounds-live 1.6s ease-in-out infinite;
+}
+.rounds-timer-top button {
+  width: 28px;
+  height: 28px;
+}
+.rounds-timer-time {
+  font-size: 42px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rounds-timer-dim {
+  color: var(--muted-foreground);
+  font-weight: 500;
+}
+.rounds-timer-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rounds-timer-controls button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--secondary);
+  color: var(--text-secondary);
+}
+.rounds-timer-bar {
+  transform-origin: left center;
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 10px;
+  background: var(--border);
+  color: var(--primary);
+}
+.rounds-timer-bar::-webkit-progress-bar {
+  background: var(--border);
+}
+.rounds-timer-bar::-webkit-progress-value {
+  background: var(--primary);
+  border-radius: 99px;
+}
+.rounds-timer-bar::-moz-progress-bar {
+  background: var(--primary);
+}
+.rounds-reference .rounds-timer-chip {
+  background: var(--muted);
+  border-radius: 999px;
+  font-size: 15px;
+  min-height: 40px;
+  padding-inline: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.rounds-timer-chip svg {
+  color: var(--primary);
+}
+.rounds-timer-low .rounds-timer-time,
+.rounds-timer-low .rounds-timer-dim,
+.rounds-reference .rounds-timer-low,
+.rounds-timer-low svg {
+  color: var(--warning);
+}
+.rounds-timer-low .rounds-timer-bar::-webkit-progress-value {
+  background: var(--warning);
+}
+.rounds-timer-low .rounds-timer-bar::-moz-progress-bar {
+  background: var(--warning);
+}
+.rounds-timer-end .rounds-timer-time {
+  color: var(--destructive);
+  animation: rounds-blink 1s steps(2) infinite;
+}
+@keyframes rounds-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+/* Morph dimensions are measured from the real card and chip. */
+.rounds-timer-shell {
+  position: relative;
+  width: 100%;
+}
+.rounds-timer-shell [hidden] {
+  display: none !important;
+}
+.rounds-timer-morphing {
+  overflow: hidden;
+}
+.rounds-timer-probe {
+  position: absolute;
+  visibility: hidden;
+  left: 0;
+  top: 0;
+}
+.rounds-timer-top {
+  min-height: 28px;
+}
+.rounds-timer-main {
+  margin-top: 2px;
+}
+.rounds-timer-end .rounds-timer-caption i {
+  animation: none;
+  background: var(--muted-foreground);
+}
+.rounds-reference .rounds-timer-chip {
+  position: relative;
+  overflow: visible;
+  --round-clock-glow: var(--primary);
+  color: var(--foreground);
+  border: 0;
+  gap: 8px;
+  height: auto;
+  min-height: 0;
+  padding: 7px 16px 7px 10px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+  animation: rounds-chip-in 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.rounds-reference .rounds-timer-chip:active {
+  transform: scale(0.95);
+}
+.rounds-reference .rounds-timer-chip.rounds-timer-low {
+  --round-clock-glow: var(--warning);
+}
+.rounds-timer-icon {
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin: -12px -13px -12px -12px;
+  flex: none;
+  color: var(--round-clock-glow);
+}
+.rounds-timer-chip svg.rounds-timer-watch {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: none;
+  stroke-width: initial;
+  color: var(--round-clock-glow);
+  overflow: visible;
+}
+.rounds-watch-ripple,
+.rounds-watch-inner {
+  transform-origin: 16.04px 16.78px;
+  opacity: 0;
+}
+.rounds-watch-ripple,
+.rounds-watch-inner,
+.rounds-watch-glyph {
+  transform-box: view-box;
+}
+.rounds-timer-run .rounds-watch-glyph {
+  animation: rounds-ico-breath 2s linear infinite;
+}
+.rounds-timer-run .rounds-watch-ripple {
+  animation:
+    rounds-ripple-opacity 2s linear infinite,
+    rounds-ripple-scale 2s cubic-bezier(0.3, 0.6, 0.4, 1) infinite;
+}
+.rounds-timer-run .rounds-watch-inner {
+  animation: rounds-inner-opacity 2s linear infinite;
+}
+.rounds-timer-low.rounds-timer-run .rounds-watch-glyph,
+.rounds-timer-low.rounds-timer-run .rounds-watch-ripple,
+.rounds-timer-low.rounds-timer-run .rounds-watch-inner {
+  animation-duration: 1.4s;
+}
+.rounds-timer-chip:not(.rounds-timer-run) .rounds-watch-glyph {
+  opacity: 0.9;
+}
+@keyframes rounds-chip-in {
+  from {
+    transform: scale(0.94);
+  }
+}
+@keyframes rounds-ico-breath {
+  0%,
+  100% {
+    opacity: 0.62;
+  }
+  5% {
+    opacity: 0.68;
+  }
+  10% {
+    opacity: 0.77;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  25% {
+    opacity: 0.94;
+  }
+  30% {
+    opacity: 0.96;
+  }
+  35% {
+    opacity: 0.98;
+  }
+  40%,
+  55% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 0.98;
+  }
+  70% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.84;
+  }
+  85% {
+    opacity: 0.78;
+  }
+  90% {
+    opacity: 0.72;
+  }
+  95% {
+    opacity: 0.66;
+  }
+}
+@keyframes rounds-ripple-opacity {
+  0%,
+  13% {
+    opacity: 0;
+  }
+  17% {
+    opacity: 0.45;
+  }
+  23.5% {
+    opacity: 0.62;
+  }
+  30% {
+    opacity: 0.5;
+  }
+  40% {
+    opacity: 0.28;
+  }
+  50% {
+    opacity: 0.08;
+  }
+  56%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes rounds-ripple-scale {
+  0%,
+  13% {
+    transform: scale(0.96);
+  }
+  23.5% {
+    transform: scale(1.03);
+  }
+  36% {
+    transform: scale(1.2);
+  }
+  50% {
+    transform: scale(1.45);
+  }
+  100% {
+    transform: scale(1.6);
+  }
+}
+@keyframes rounds-inner-opacity {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  15% {
+    opacity: 0.2;
+  }
+  24% {
+    opacity: 0.38;
+  }
+  55% {
+    opacity: 0.36;
+  }
+  70% {
+    opacity: 0.28;
+  }
+  85% {
+    opacity: 0.18;
+  }
+}
+@keyframes rounds-live {
+  50% {
+    opacity: 0.25;
+  }
+}
+@media (min-width: 768px) {
+  .rounds-reference .rounds-tabs {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin-block: 18px;
+  }
+  .rounds-edit-desktop {
+    display: block;
+  }
+  .rounds-edit-mobile {
+    display: none;
+  }
+  .rounds-reference .rounds-heading h3 {
+    font-size: 26px;
+  }
+}
+@media (min-width: 1100px) {
+  .rounds-ring {
+    width: 68px;
+    height: 68px;
+  }
+  .rounds-ring-value {
+    font-size: 18px;
+  }
+}
+@media (max-width: 480px) {
+  .rounds-heading {
+    flex-wrap: wrap;
+  }
+  .rounds-actions {
+    margin-left: auto;
+  }
+  .rounds-reference .rounds-actions button {
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+  .rounds-summary {
+    font-size: 12px;
+  }
+  .rounds-reference .rounds-edit-mobile button {
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rounds-timer-caption i,
+  .rounds-timer,
+  .rounds-timer > *,
+  .rounds-reference .rounds-timer-chip,
+  .rounds-watch-glyph,
+  .rounds-watch-ripple,
+  .rounds-watch-inner,
+  .rounds-timer-end .rounds-timer-time {
+    animation: none !important;
+  }
+}
+
+/* Board cards (round.html reference): pending boards raised, finished boards flat. */
+.rounds-boards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+@media (min-width: 768px) {
+  .rounds-boards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+@media (min-width: 1100px) {
+  .rounds-boards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+.rounds-board {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 14px;
+  box-shadow: var(--elevation-sm);
+  transition: border-color 150ms;
+}
+.rounds-board:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+.rounds-board-done {
+  background: var(--muted);
+  border-color: transparent;
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .rounds-board:not(.rounds-board-done):hover {
+    border-color: var(--muted-foreground);
+  }
+}
+.rounds-board-top {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  column-gap: 10px;
+  align-items: start;
+}
+.rounds-board-number {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 40px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.rounds-board-done .rounds-board-number {
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+.rounds-board-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  min-width: 0;
+}
+.rounds-board-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rounds-board-tag {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.rounds-board-score {
+  flex: none;
+  min-width: 22px;
+  text-align: right;
+  font-size: 17px;
+  font-weight: 700;
+}
+.rounds-board-done .rounds-board-win .rounds-board-name,
+.rounds-board-done .rounds-board-win .rounds-board-score {
+  font-weight: 700;
+}
+.rounds-board-done .rounds-board-lose .rounds-board-name,
+.rounds-board-done .rounds-board-lose .rounds-board-score {
+  color: var(--muted-foreground);
+  font-weight: 500;
+}
+.rounds-board-controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.rounds-board-seg {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--card);
+}
+.rounds-board-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  letter-spacing: 0;
+  box-shadow: none;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+.rounds-board-choice + .rounds-board-choice {
+  border-left: 1px solid var(--border);
+}
+.rounds-board-choice b {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rounds-board-choice small {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.rounds-board-choice:active {
+  background: var(--muted);
+}
+.rounds-board-choice:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.rounds-board-choice:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.rounds-board-choice[aria-pressed="true"] {
+  background: var(--success);
+  color: var(--success-foreground);
+}
+.rounds-board-choice[aria-pressed="true"] small {
+  color: color-mix(in oklab, var(--success-foreground) 88%, transparent);
+}
+.rounds-board-done .rounds-board-choice:not([aria-pressed="true"]) {
+  opacity: 0.5;
+}
+@media (hover: hover) {
+  .rounds-board-choice:hover:not([aria-pressed="true"]) {
+    background: var(--muted);
+  }
+}
+.rounds-board .rounds-board-more {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  align-self: center;
+  border-radius: 9999px;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+.rounds-board-done .rounds-board-more {
+  border-color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rounds-board,
+  .rounds-board-choice {
+    transition: none;
+  }
+}
+@media (max-width: 380px) {
+  .rounds-board-tag {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rounds-watch-inner {
+    opacity: 0.2;
+  }
+  .rounds-timer-chip {
+    transition: none;
+  }
+}

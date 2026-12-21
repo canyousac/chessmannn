@@ -1,0 +1,2 @@
+- Contextual tips: content lives only in src/lib/tips/tips.ts (screen, steps, media, role visibility) and renders through the single ContextualTips card; dismissal is per-screen localStorage, so no new tables or per-page components.
+- Creation demonstrations share a parameterized, side-effect-free UI walkthrough, never invoke creation mutations, and remount on tip changes so navigation restarts the selected demonstration while preserving playback state.

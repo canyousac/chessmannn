@@ -1,0 +1,26 @@
+name: Verify ChessManager
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: ESLint
+        run: bun run lint -- --max-warnings=0
+      - name: TypeScript
+        run: bun run typecheck
+      - name: Vercel production build
+        run: bun run build
+        env:
+          NITRO_PRESET: vercel

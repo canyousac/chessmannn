@@ -1,0 +1,119 @@
+{
+  "source": "code-archive",
+  "source_archive": "supabase-launch-kit-123627d7-main_3.zip",
+  "database_policy": "Keep the existing external Supabase project as explicitly requested; do not enable Lovable Cloud or apply migrations.",
+  "capabilities": [
+    {
+      "capability": "application code, routes, assets, and tests",
+      "source": "uploaded code archive",
+      "outcome": "Preserve the ChessManager TanStack Start application and its production routes while retaining the target project's pinned TanStack versions.",
+      "status": "preserved",
+      "next_action": "Imported app and custom controls; see docs/migration-verification.md for release checks and remaining archive-test failures."
+    },
+    {
+      "capability": "database schema and migrations",
+      "source": "existing external Supabase project and uploaded db/ migration history",
+      "outcome": "Keep the current database provider and migration history; no Lovable Cloud migration and no schema execution.",
+      "status": "preserved_unverified",
+      "next_action": "Verify the deployed schema against the app after the owner configures the external Supabase environment."
+    },
+    {
+      "capability": "existing records",
+      "source": "existing external Supabase project; no record export in the archive",
+      "outcome": "Leave all existing rows in their original database; no data import is planned.",
+      "status": "preserved_read_verified",
+      "next_action": "Bounded anonymous read and existing public tournament UI verified; authenticated read/write requires authorized account access."
+    },
+    {
+      "capability": "authentication identities and sessions",
+      "source": "existing external Supabase Auth project",
+      "outcome": "Preserve existing accounts, password sign-in, email verification, Google OAuth, username lookup, and account ownership in place.",
+      "status": "preserved_unverified",
+      "next_action": "Test sign-in with an existing user and update the provider's allowed redirect URLs if the production domain changes."
+    },
+    {
+      "capability": "authorization and row-level access rules",
+      "source": "existing Supabase policies, SQL functions, and app server checks",
+      "outcome": "Retain the archive's authorization code and external database policies without applying migrations.",
+      "status": "preserved_unverified",
+      "next_action": "Verify role-scoped access using an existing authorized account after deployment."
+    },
+    {
+      "capability": "uploaded file bytes and storage metadata",
+      "source": "archive public assets and existing Supabase Storage references",
+      "outcome": "Preserve bundled application assets and existing storage references; do not transfer user files.",
+      "status": "preserved_unverified",
+      "next_action": "Confirm existing user-uploaded objects remain reachable from the original storage project."
+    },
+    {
+      "capability": "Cashfree payments and webhook",
+      "source": "uploaded app code and environment variable names",
+      "outcome": "Retain Cashfree checkout, reconciliation, refund, and webhook handlers.",
+      "status": "preserved_unverified",
+      "next_action": "Set the existing provider credentials and webhook URL in the Vercel and Cashfree dashboards; verify in sandbox."
+    },
+    {
+      "capability": "PayU payments, returns, and webhook",
+      "source": "uploaded app code and environment variable names",
+      "outcome": "Retain PayU checkout, return, webhook, and reconciliation handlers.",
+      "status": "preserved_unverified",
+      "next_action": "Set the existing provider credentials and callback URLs in the Vercel and PayU dashboards; verify in sandbox."
+    },
+    {
+      "capability": "WhatsApp notifications and webhook",
+      "source": "uploaded app code and environment variable names",
+      "outcome": "Retain WhatsApp messaging, delivery status, opt-out, and webhook behavior.",
+      "status": "preserved_unverified",
+      "next_action": "Set the existing WhatsApp credentials and webhook verification settings in Vercel and Meta."
+    },
+    {
+      "capability": "Lichess OAuth and online tournaments",
+      "source": "uploaded app code and environment variable names",
+      "outcome": "Retain Lichess sign-in callbacks, team membership, board streaming, and result synchronization.",
+      "status": "preserved_unverified",
+      "next_action": "Confirm the existing Lichess callback URL and credentials after the production domain is selected."
+    },
+    {
+      "capability": "AI providers and transactional email",
+      "source": "uploaded app code and environment variable names",
+      "outcome": "Retain OpenRouter/Groq AI handlers and Resend email delivery code.",
+      "status": "preserved_unverified",
+      "next_action": "Add the existing provider credentials to Vercel Environment Variables before enabling live AI or email."
+    },
+    {
+      "capability": "public APIs, callbacks, and webhooks",
+      "source": "uploaded src/routes/api/ endpoints",
+      "outcome": "Retain the share image, AI chat, Lichess callback, online sync, payment callbacks/webhooks, and WhatsApp webhook routes.",
+      "status": "preserved_unverified",
+      "next_action": "Routes retained; provider callback verification requires deployed environment settings."
+    },
+    {
+      "capability": "scheduled tasks",
+      "source": "uploaded API routes and scheduling documentation",
+      "outcome": "Retain the protected round-completion, PayU-reconciliation, and online-sync endpoints; the archive has no configured Vercel cron job.",
+      "status": "preserved_unconfigured",
+      "next_action": "If unattended scheduling is required, configure the documented external scheduler and CRON_SECRET; minute-level round scheduling is not included in Vercel Hobby cron."
+    },
+    {
+      "capability": "credentials and environment configuration",
+      "source": "uploaded envV2.txt; variable names inspected without exposing values",
+      "outcome": "Never commit credential values; retain only safe environment-variable names in templates and deployment instructions.",
+      "status": "configured_local_only",
+      "next_action": "Uploaded settings installed in ignored .env.local; import them into Vercel Environment Variables before deployment."
+    },
+    {
+      "capability": "hosting cutover",
+      "source": "uploaded vercel.json and user deployment request",
+      "outcome": "Prepare a Vercel-compatible production build while keeping existing provider accounts and callback behavior.",
+      "status": "configured_not_deployed",
+      "next_action": "GitHub and Vercel release checks configured; deployment and callbacks require owner account access and final domain."
+    },
+    {
+      "capability": "production verification",
+      "source": "user acceptance criteria",
+      "outcome": "Run production build, TypeScript, ESLint, and relevant tests; exercise the public experience in preview.",
+      "status": "partially_verified",
+      "next_action": "ESLint and preview build pass; 4842 tests pass, 36 fail. Separate Vercel production and TypeScript results remain unverified; see docs/migration-verification.md."
+    }
+  ]
+}

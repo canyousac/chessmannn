@@ -1,0 +1,903 @@
+/* Shared event/tournament appearance — scoped to .tp. */
+
+.tp-browser-heading h1 {
+  margin: 0;
+  font-size: 58px;
+  line-height: 1.05;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+/* .tp.tp-ec: the card element also carries .tp, whose later `background:
+   transparent` would otherwise win at equal specificity and leave the card
+   see-through. */
+.tp.tp-ec {
+  position: relative;
+  background: var(--surf);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  margin-bottom: 16px;
+}
+.tp-ec:has(.tp-pop) {
+  z-index: 6;
+}
+.tp-eh {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 22px 24px 72px;
+}
+.tp-eart {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 28px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tp-eart img {
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  max-width: 42%;
+  object-fit: contain;
+  object-position: right bottom;
+}
+.tp-efold {
+  flex: none;
+  color: var(--c);
+  display: grid;
+  place-items: center;
+  margin-top: 2px;
+}
+.tp-efold svg {
+  width: 28px;
+  height: 28px;
+}
+.tp .tp-eopen {
+  display: block;
+  height: auto;
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  text-align: left;
+  background: transparent;
+  white-space: normal;
+  border-radius: 0;
+}
+.tp-etx {
+  min-width: 0;
+}
+.tp-etx .tp-en {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+.tp-etx p + p {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--mut);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tp-ectl {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.tp .tp-eb {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--mut);
+}
+.tp .tp-eb:hover {
+  background: var(--chip);
+}
+.tp .tp-star.on {
+  color: #f59e0b;
+}
+.tp .tp-star.on svg {
+  fill: #f59e0b;
+}
+.tp-ep {
+  display: inline-block;
+}
+.tp-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px 14px 66px;
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+}
+.tp-row:last-child {
+  border-bottom: 0;
+}
+.tp-row:hover {
+  background: color-mix(in srgb, var(--c) 6%, transparent);
+}
+.tp .tp-ropen {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  justify-content: space-between;
+  text-align: left;
+  background: transparent;
+}
+.tp-ropen > div {
+  min-width: 0;
+}
+.tp-ropen p:first-child {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.tp-ropen p + p {
+  color: var(--mut);
+  font-size: 14px;
+  font-weight: 400;
+  white-space: normal;
+}
+.tp-ropen > span {
+  border-radius: 99px;
+}
+@media (max-width: 720px) {
+  .tp-browser-heading h1 {
+    font-size: 44px;
+  }
+  .tp-eh {
+    flex-wrap: wrap;
+    padding: 18px 16px 20px;
+    gap: 12px;
+  }
+  .tp-ectl {
+    flex-basis: 100%;
+    margin: 2px 0 0 40px;
+    gap: 6px;
+  }
+  .tp-eart img {
+    height: 54px;
+    width: auto;
+    max-width: 34%;
+  }
+  .tp-row {
+    padding: 14px 16px;
+    gap: 8px;
+  }
+  .tp-etx .tp-en {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+  .tp-etx p + p {
+    white-space: normal;
+    line-height: 1.4;
+  }
+  .tp-ec .tp-pop {
+    right: 0;
+    width: min(260px, calc(100vw - 48px));
+    min-width: 0;
+  }
+  .tp-ropen {
+    gap: 8px;
+  }
+}
+
+/* theme tokens: light by default; dark follows a .dark class on <html>, or the
+   system preference when <html> carries neither .dark nor an overriding .light */
+.tp {
+  --bg: #e9ebee;
+  --surf: #fff;
+  --ink: #17181a;
+  --ink2: #4a4f57;
+  --mut: #5f656d;
+  --chip: #eceef1;
+  --chipf: #33373d;
+  --line: #e6e8eb;
+  --border: var(--line);
+  --ring: #e2e4e8;
+  --cirbg: rgba(255, 255, 255, 0.8);
+  --pill: #fff;
+  --danger: #c62f2f;
+  --accent: #2563eb;
+  --on-accent: #fff;
+  font-family: "Hanken Grotesk", system-ui, sans-serif;
+  background: transparent;
+  color: var(--ink);
+  padding: 0;
+  box-sizing: border-box;
+}
+.tp *,
+.tp *::before,
+.tp *::after {
+  box-sizing: border-box;
+}
+.dark .tp {
+  --bg: #0b0c0e;
+  --surf: #14161a;
+  --ink: #f3f4f6;
+  --ink2: #c0c6cf;
+  --mut: #a7adb6;
+  --chip: #22262c;
+  --chipf: #d5dae1;
+  --line: #262a31;
+  --ring: #2e3238;
+  --cirbg: rgba(255, 255, 255, 0.05);
+  --pill: #22262c;
+  --danger: #ff8f8f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(.dark) .tp {
+    --bg: #0b0c0e;
+    --surf: #14161a;
+    --ink: #f3f4f6;
+    --ink2: #c0c6cf;
+    --mut: #a7adb6;
+    --chip: #22262c;
+    --chipf: #d5dae1;
+    --line: #262a31;
+    --ring: #2e3238;
+    --cirbg: rgba(255, 255, 255, 0.05);
+    --pill: #22262c;
+    --danger: #ff8f8f;
+  }
+}
+
+.tp button {
+  font-family: inherit;
+  color: inherit;
+}
+.tp-ic {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* header */
+.tp-hd {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 28px auto 24px;
+  max-width: 1180px;
+}
+.tp-t {
+  margin-right: auto;
+}
+.tp-sub {
+  margin: 0;
+  font-size: 16px;
+  color: var(--mut);
+}
+.tp-hd h2 {
+  margin: 4px 0 0;
+  font-size: 58px;
+  line-height: 1.05;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.tp-wh,
+.tp-bu {
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 99px;
+  border: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.tp-wh {
+  background: var(--surf);
+  font-weight: 500;
+}
+.tp-wh:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.tp .tp-bu {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.tp-wh:focus-visible,
+.tp-bu:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* grid */
+.tp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 16px;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.tp-empty {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 40px 16px;
+  border-radius: 28px;
+  background: var(--surf);
+  text-align: center;
+  font-size: 14px;
+  color: var(--mut);
+}
+
+/* card */
+.tp-card {
+  position: relative;
+  isolation: isolate;
+  background: var(--surf);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: 22px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.tp-card:has(.tp-pop) {
+  z-index: 5;
+}
+.tp-skel {
+  min-height: 300px;
+  animation: tp-pulse 1.4s ease-in-out infinite;
+}
+@keyframes tp-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-skel,
+  .tp-pop {
+    animation: none;
+  }
+}
+
+.tp-r1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 32px;
+}
+/* status pill: solid tournament colour when open, soft tint when closed */
+.tp-pill {
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--c);
+  color: var(--pill-ink, #fff);
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tp-pill-soft {
+  background: color-mix(in srgb, var(--c) 20%, transparent);
+  color: var(--ink);
+}
+.tp-ttl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: -4px;
+  min-width: 0;
+}
+.tp-nm {
+  margin: 0;
+  min-width: 0;
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tp-open {
+  all: unset;
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.tp .tp-open:hover {
+  background: transparent;
+  color: inherit;
+}
+.tp-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+}
+.tp-open:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* three-dot menu, right-aligned popover */
+.tp-menu {
+  position: relative;
+  z-index: 2;
+  flex: none;
+}
+.tp-more {
+  width: 44px;
+  height: 44px;
+  margin: -6px -8px -6px 0;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--mut);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.tp .tp-more {
+  color: var(--mut);
+}
+.tp .tp-more:hover,
+.tp .tp-more[aria-expanded="true"] {
+  background: var(--chip);
+  color: var(--ink);
+}
+.tp-more:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.tp-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--surf);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.16),
+    0 0 0 1px var(--ring);
+  transform-origin: top right;
+  min-width: 236px;
+  animation: tp-pop 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes tp-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+}
+/* per-card theme colour picker (inside the card menu) */
+.tp-sw-l {
+  padding: 8px 12px 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.tp-sws {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  padding: 6px 12px 10px;
+  justify-items: center;
+}
+.tp .tp-sw {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: var(--sw);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+  font-size: 14px;
+  line-height: 1;
+}
+.tp-sw[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  pointer-events: none;
+}
+.tp-sw:focus-visible,
+.tp-swc:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.tp .tp-swc {
+  background: conic-gradient(
+    #ef4444,
+    #f59e0b,
+    #eab308,
+    #22c55e,
+    #06b6d4,
+    #3b82f6,
+    #8b5cf6,
+    #ec4899,
+    #ef4444
+  );
+  overflow: hidden;
+}
+.tp-swc input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+}
+.tp-sep {
+  height: 1px;
+  background: var(--line);
+  margin: 0 6px 6px;
+}
+.tp .tp-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tp .tp-item:hover {
+  background: var(--chip);
+}
+.tp .tp-danger {
+  color: var(--danger);
+}
+.tp .tp-danger:hover {
+  background: color-mix(in srgb, #e5484d 12%, transparent);
+}
+
+.tp-sd {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--mut);
+}
+
+.tp-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 4px;
+}
+.tp-hero b {
+  display: block;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
+.tp-hero span {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink2);
+}
+.tp-pl b {
+  font-size: 76px;
+  color: var(--ink);
+}
+.tp-rd {
+  text-align: right;
+}
+.tp-rd b {
+  font-size: 38px;
+  color: var(--ink2);
+}
+
+.tp-bl {
+  display: flex;
+  gap: 5px;
+}
+.tp-bl i {
+  flex: 1;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--c);
+}
+.tp-bl i.off {
+  background: var(--line);
+}
+
+.tp-ft {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-top: 14px;
+  margin-top: 2px;
+  padding-right: 140px;
+}
+/* divider sits underneath the corner art, so shapes are never cut by a line */
+.tp-ft::before {
+  content: "";
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  margin-top: -14px;
+  height: 1px;
+  background: var(--line);
+  z-index: -2;
+}
+/* corner art: SVG decoration pinned bottom-right, clipped by the card's corner */
+.tp-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tp-art img {
+  position: absolute;
+  right: 0;
+  bottom: -14px;
+  display: block;
+}
+/* nature artwork is tightly cropped, so it sits inside the corner instead of bleeding off it */
+.tp-art img[data-collection="nature"] {
+  right: 6px;
+  bottom: 4px;
+  object-fit: contain;
+}
+.tp-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--ink2);
+  min-width: 0;
+}
+.tp-meta .tp-ic,
+.tp-meta .tp-meta-ic {
+  width: 18px;
+  height: 18px;
+  color: var(--mut);
+  flex: none;
+}
+/* Phosphor duotone glyphs paint with fill, so the outline-only .tp-ic
+   stroke rules must not reach them. */
+.tp-meta .tp-meta-ic {
+  fill: currentColor;
+  stroke: none;
+}
+
+.tp-meta span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Card-to-page appearance keeps the same resolved design and independent colours. */
+.tp-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tp-dhero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--surf);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  padding: 26px 30px 30px;
+  min-height: 210px;
+}
+.tp-hart {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.tp-hart img {
+  position: absolute;
+  right: 0;
+  bottom: -18px;
+  width: 280px;
+  height: 170px;
+  object-fit: contain;
+  object-position: right bottom;
+}
+.tp-hr1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+/* Status pill plus the public/offline pill, kept together on the hero's left. */
+.tp-hpills {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tp-acts {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tp-detail .tp-acts .tp-wh {
+  height: 44px;
+  background: var(--chip);
+  flex: none;
+}
+.tp-detail h1.tp-ht {
+  font-size: 46px;
+  font-weight: 600;
+  letter-spacing: 0;
+  margin: 18px 0 4px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  padding-right: 250px;
+}
+.tp-hs {
+  margin: 0;
+  color: var(--mut);
+  padding-right: 250px;
+}
+.tp-detail-strip {
+  border-radius: 28px;
+}
+.tp-detail-strip [aria-hidden="true"] {
+  color: var(--ink2);
+}
+.tp-detail-strip .bg-text-accent {
+  background: var(--c);
+}
+@media (max-width: 720px) {
+  .tp.tp-detail {
+    padding: 0;
+  }
+  .tp-dhero {
+    padding: 0 20px 24px;
+    min-height: 0;
+  }
+  .tp-hart {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    height: 150px;
+    margin: 0 -20px 20px;
+    background: color-mix(in srgb, var(--c) 10%, transparent);
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .tp-hart img {
+    bottom: 0;
+    height: 100%;
+    max-width: 100%;
+  }
+  .tp-detail h1.tp-ht {
+    font-size: 28px;
+    padding-right: 0;
+  }
+  .tp-hs {
+    padding-right: 0;
+  }
+  .tp-detail .tp-acts .tp-wh {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 760px) {
+  .tp {
+    padding: 4px 12px 16px;
+    border-radius: 28px;
+  }
+  .tp-hd {
+    margin: 20px 4px 18px;
+  }
+  .tp-hd h2 {
+    font-size: 44px;
+  }
+  .tp-wh,
+  .tp-bu {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+/* Standalone tournament cards — supplied list styling (preview 4). */
+.tp-sc .tp-eart img {
+  height: 56px;
+}
+.tp-sc .tp-eh {
+  padding-bottom: 62px;
+}
+@media (max-width: 720px) {
+  .tp-sc .tp-eh {
+    padding-bottom: 20px;
+  }
+}
+
+/* Card → detail morph (preview 4-2). Detail hero parts carry fixed names;
+   the clicked card is tagged at click time by lib/events/view-transitions. */
+.tp-detail .tp-dhero { view-transition-name: tp-dhero; }
+.tp-detail .tp-hart img { view-transition-name: tp-art; }
+.tp-detail .tp-hr1 .tp-pill { view-transition-name: tp-pill; }
+.tp-detail .tp-ht { view-transition-name: tp-ttl; }
+::view-transition-group(*) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+::view-transition-group(tp-dhero) { border-radius: 28px; overflow: clip; }
+::view-transition-old(tp-dhero) { animation: tpVtOut 0.16s ease both; }
+::view-transition-new(tp-dhero) { animation: tpVtIn 0.32s 0.1s ease both; }
+::view-transition-old(root) { animation-duration: 0.18s; }
+::view-transition-new(root) { animation-duration: 0.3s; }
+@keyframes tpVtOut { to { opacity: 0; } }
+@keyframes tpVtIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
+
+
+/* Try New Features → Artwork Themes switched off: hide colour/artwork pickers. */
+html[data-artwork-themes="off"] .tp-sw-l,
+html[data-artwork-themes="off"] .tp-sws,
+html[data-artwork-themes="off"] [data-art-control] {
+  display: none;
+}
+/* Artwork Themes off: cards fall back to the plain look — no corner artwork,
+   one neutral brand colour (saved choices are untouched and return on enable). */
+html[data-artwork-themes="off"] .tp-art,
+html[data-artwork-themes="off"] .tp-eart,
+html[data-artwork-themes="off"] .tp-hart {
+  display: none !important;
+}
+html[data-artwork-themes="off"] .tp,
+html[data-artwork-themes="off"] .tp-card {
+  --c: var(--primary) !important;
+  --pill-ink: var(--primary-foreground) !important;
+}
