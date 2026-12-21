@@ -20,10 +20,31 @@ describe("homepageListingErrorMessage", () => {
     );
   });
 
-  it("distinguishes academy ownership from admin authorization", () => {
+  it("reports academy request failures by their specific authorization or eligibility reason", () => {
+    expect(homepageListingErrorMessage({ code: "42501", message: "not_authenticated" })).toMatch(
+      /session could not be verified/i,
+    );
     expect(
-      homepageListingErrorMessage({ code: "42501", message: "forbidden" }, undefined, "academy"),
-    ).toMatch(/academy that owns this tournament/i);
+      homepageListingErrorMessage({ code: "42501", message: "no_active_academy_membership" }),
+    ).toMatch(/active membership/i);
+    expect(
+      homepageListingErrorMessage({ code: "42501", message: "insufficient_academy_permission" }),
+    ).toMatch(/role does not have permission/i);
+    expect(
+      homepageListingErrorMessage({
+        code: "42501",
+        message: "tournament_belongs_to_another_academy",
+      }),
+    ).toMatch(/belongs to another academy/i);
+    expect(
+      homepageListingErrorMessage({ code: "P0001", message: "tournament_not_eligible" }),
+    ).toMatch(/not eligible/i);
+    expect(
+      homepageListingErrorMessage({ code: "P0001", message: "active_submission_exists" }),
+    ).toMatch(/already exists/i);
+  });
+
+  it("keeps admin authorization errors separate", () => {
     expect(
       homepageListingErrorMessage({ code: "42501", message: "forbidden" }, undefined, "admin"),
     ).toMatch(/administrator access/i);

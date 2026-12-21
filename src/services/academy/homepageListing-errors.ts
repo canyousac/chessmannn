@@ -26,6 +26,25 @@ export function homepageListingErrorMessage(
   const lowerMessage = message.toLowerCase();
   const status = shape.status ?? shape.statusCode;
 
+  if (lowerMessage === "not_authenticated" || lowerMessage === "not authenticated") {
+    return "Your session could not be verified. Sign in again and retry.";
+  }
+  if (lowerMessage === "no_active_academy_membership") {
+    return "This account does not have an active membership in the academy that owns this tournament.";
+  }
+  if (lowerMessage === "insufficient_academy_permission") {
+    return "Your active academy role does not have permission to request homepage listing for this tournament.";
+  }
+  if (lowerMessage === "tournament_belongs_to_another_academy") {
+    return "This tournament belongs to another academy. Switch to an academy that owns it.";
+  }
+  if (lowerMessage === "tournament_not_eligible") {
+    return "This tournament is not eligible for a homepage listing request.";
+  }
+  if (lowerMessage === "active_submission_exists") {
+    return "An active homepage listing request already exists for this tournament.";
+  }
+
   if (["PGRST202", "42883"].includes(code)) {
     return "The configured Supabase project cannot find the expected homepage-listing function or signature. Verify the migration was applied to this project and refresh its API schema cache.";
   }
