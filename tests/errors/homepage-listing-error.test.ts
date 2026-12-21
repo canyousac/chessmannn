@@ -20,7 +20,7 @@ describe("homepageListingErrorMessage", () => {
     );
   });
 
-  it("reports academy request failures by their specific authorization or eligibility reason", () => {
+  it("reports request failures by their specific authentication, association, or duplicate reason", () => {
     expect(homepageListingErrorMessage({ code: "42501", message: "not_authenticated" })).toMatch(
       /session could not be verified/i,
     );
@@ -38,7 +38,7 @@ describe("homepageListingErrorMessage", () => {
     ).toMatch(/belongs to another academy/i);
     expect(
       homepageListingErrorMessage({ code: "P0001", message: "tournament_not_eligible" }),
-    ).toMatch(/not eligible/i);
+    ).toMatch(/valid organization association/i);
     expect(
       homepageListingErrorMessage({ code: "P0001", message: "active_submission_exists" }),
     ).toMatch(/already exists/i);

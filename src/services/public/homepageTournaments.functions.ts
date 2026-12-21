@@ -12,7 +12,7 @@ export interface HomepageTournament {
   pairing_system: string;
   num_rounds: number;
   tournament_status: string;
-  start_date: string;
+  start_date: string | null;
   end_date: string | null;
   venue: string | null;
   city: string | null;

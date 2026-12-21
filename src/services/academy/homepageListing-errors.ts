@@ -39,7 +39,7 @@ export function homepageListingErrorMessage(
     return "This tournament belongs to another academy. Switch to an academy that owns it.";
   }
   if (lowerMessage === "tournament_not_eligible") {
-    return "This tournament is not eligible for a homepage listing request.";
+    return "The backend could not find this tournament with a valid organization association.";
   }
   if (lowerMessage === "active_submission_exists") {
     return "An active homepage listing request already exists for this tournament.";

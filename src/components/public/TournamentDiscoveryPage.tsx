@@ -91,11 +91,11 @@ export function TournamentDiscoveryPage() {
       <PublicResultsHeader />
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
         <header className="td-discovery-hero">
-          <div className="td-discovery-kicker">ChessManager academies</div>
+          <div className="td-discovery-kicker">ChessManager organizers</div>
           <div className="td-discovery-title-row">
             <div>
               <h1>Discover Chess Tournaments</h1>
-              <p>Find upcoming and live tournaments hosted by ChessManager academies.</p>
+              <p>Find published tournaments approved for ChessManager public discovery.</p>
             </div>
           </div>
         </header>
@@ -187,7 +187,7 @@ export function TournamentDiscoveryPage() {
                     }))
                   }
                 >
-                  <option value="all">Live and upcoming</option>
+                  <option value="all">All published tournaments</option>
                   <option value="live">Live now</option>
                   <option value="upcoming">Upcoming</option>
                 </select>
@@ -349,14 +349,23 @@ function TournamentStrip({
 
 function TournamentCard({ tournament }: { tournament: HomepageTournament }) {
   const isLive = tournament.tournament_status === "running";
+  const statusLabels: Record<string, string> = {
+    registration: "UPCOMING",
+    running: "LIVE NOW",
+    finished: "COMPLETED",
+    archived: "ARCHIVED",
+    draft: "PUBLISHED",
+  };
   const format =
     FORMATS.find((item) => item.value === tournament.pairing_system)?.label ??
     tournament.pairing_system;
-  const startDate = new Date(`${tournament.start_date}T00:00:00`).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  const startDate = tournament.start_date
+    ? new Date(`${tournament.start_date}T00:00:00`).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : null;
   const location = [tournament.venue, tournament.city].filter(Boolean).join(" · ");
   const initials = tournament.academy_name
     .trim()
@@ -371,7 +380,7 @@ function TournamentCard({ tournament }: { tournament: HomepageTournament }) {
       <div className="td-card-topline">
         <span className={isLive ? "td-status-live" : "td-status-upcoming"}>
           {isLive ? <span aria-hidden="true" /> : <CalendarDays size={14} aria-hidden="true" />}
-          {isLive ? "LIVE NOW" : "UPCOMING"}
+          {statusLabels[tournament.tournament_status] ?? "PUBLISHED"}
         </span>
         {tournament.registration_available ? (
           <span className="td-registration-available">Registration open</span>
@@ -397,7 +406,7 @@ function TournamentCard({ tournament }: { tournament: HomepageTournament }) {
           <dt>
             <CalendarDays size={15} aria-hidden="true" /> Date
           </dt>
-          <dd>{startDate}</dd>
+          <dd>{startDate ?? "Date not announced"}</dd>
         </div>
         {location ? (
           <div>
