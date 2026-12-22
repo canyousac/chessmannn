@@ -6,9 +6,6 @@
 .td-discovery-hero {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 1.25rem;
 }
 
 .td-discovery-kicker,
@@ -20,7 +17,6 @@
   text-transform: uppercase;
 }
 
-.td-discovery-title-row,
 .td-section-heading,
 .td-pagination,
 .td-academy-line {
@@ -30,22 +26,13 @@
   gap: 1rem;
 }
 
-.td-discovery-title-row h1 {
-  max-width: 48rem;
+.td-discovery-hero h1 {
   margin: 0;
-  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
   font-weight: 720;
-  letter-spacing: -0.055em;
-  line-height: 1.04;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
   text-wrap: balance;
-}
-
-.td-discovery-title-row p {
-  max-width: 40rem;
-  margin: 0.65rem 0 0;
-  color: var(--muted-foreground);
-  font-size: 0.98rem;
-  line-height: 1.55;
 }
 
 .td-discovery-section {
@@ -73,12 +60,6 @@
   letter-spacing: 0.1em;
 }
 
-.td-results-count {
-  flex: none;
-  color: var(--muted-foreground);
-  font-size: 0.8rem;
-}
-
 .td-discovery-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -104,13 +85,38 @@
   transform: translateY(-2px);
 }
 
+.td-event-banner-frame {
+  position: relative;
+  isolation: isolate;
+  margin: -1rem -1rem 0;
+  border-radius: calc(1rem - 1px) calc(1rem - 1px) 0 0;
+  overflow: hidden;
+}
+
 .td-event-banner {
+  display: block;
   width: 100%;
   aspect-ratio: 16 / 7;
-  border: 1px solid var(--border);
-  border-radius: 0.7rem;
+  border: 0;
+  border-bottom: 1px solid var(--border);
   background: var(--muted);
   object-fit: cover;
+}
+
+.td-card-overlay {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  pointer-events: none;
+}
+
+.td-card-overlay > * {
+  pointer-events: auto;
 }
 
 .td-card-top {
@@ -132,10 +138,59 @@
 
 .td-discovery .td-registration-badge {
   height: auto;
-  padding: 0.25rem 0.6rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--primary-foreground) 34%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 64%, transparent);
+  color: var(--primary-foreground);
   font-size: 0.6875rem;
   font-weight: 650;
   line-height: 1.25;
+  letter-spacing: 0.01em;
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  backdrop-filter: blur(14px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--primary-foreground) 42%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--foreground) 12%, transparent),
+    0 6px 16px -8px color-mix(in srgb, var(--primary) 72%, transparent);
+}
+
+.td-discovery .td-registration-badge[data-registration-state="closed"],
+.td-discovery .td-registration-badge[data-registration-state="unavailable"] {
+  border-color: color-mix(in srgb, var(--foreground) 24%, transparent);
+  background: color-mix(in srgb, var(--card) 66%, transparent);
+  color: var(--foreground);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--foreground) 20%, transparent),
+    0 6px 16px -8px oklch(0 0 0 / 0.4);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .td-discovery .td-registration-badge {
+    background: color-mix(in srgb, var(--primary) 88%, transparent);
+  }
+
+  .td-discovery .td-registration-badge[data-registration-state="closed"],
+  .td-discovery .td-registration-badge[data-registration-state="unavailable"] {
+    background: color-mix(in srgb, var(--card) 92%, transparent);
+  }
+}
+
+.td-card-overlay .td-listing-live {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--destructive-foreground) 30%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--destructive) 66%, transparent);
+  color: var(--destructive-foreground);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  backdrop-filter: blur(14px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--destructive-foreground) 40%, transparent),
+    0 6px 16px -8px color-mix(in srgb, var(--destructive) 72%, transparent);
+}
+
+.td-card-overlay .td-listing-live > span {
+  background: var(--destructive-foreground);
 }
 
 .td-listing-live {
@@ -424,10 +479,6 @@
 }
 
 @media (max-width: 520px) {
-  .td-discovery-title-row {
-    align-items: flex-start;
-  }
-
   .td-section-heading {
     align-items: flex-start;
   }
