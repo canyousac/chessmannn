@@ -5,9 +5,9 @@
 .td-discovery-hero {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.75rem;
   border-bottom: 1px solid var(--border);
-  padding-bottom: 2rem;
+  padding-bottom: 1.25rem;
 }
 
 .td-discovery-kicker,
@@ -45,16 +45,16 @@
 
 .td-discovery-title-row p {
   max-width: 40rem;
-  margin: 1rem 0 0;
+  margin: 0.65rem 0 0;
   color: var(--muted-foreground);
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   line-height: 1.55;
 }
 
 .td-discovery-section {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
 .td-section-heading {
@@ -126,6 +126,23 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.9rem;
+}
+
+.td-advanced-filters {
+  border-top: 1px solid var(--border);
+  padding-top: 0.8rem;
+}
+
+.td-advanced-filters summary {
+  width: fit-content;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.td-advanced-filters[open] summary {
+  margin-bottom: 0.8rem;
 }
 
 .td-filter-field {
@@ -269,7 +286,9 @@
   border: 1px solid var(--border);
   border-radius: 1rem;
   background: var(--card);
-  transition: border-color 160ms ease, transform 160ms ease;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease;
 }
 
 .td-tournament-card:hover {
@@ -290,9 +309,42 @@
   align-items: flex-start !important;
 }
 
-.td-event-sections dd {
-  max-width: 72%;
-  line-height: 1.5;
+.td-event-tournaments {
+  border-top: 1px solid var(--border);
+  padding-top: 0.85rem;
+  color: var(--muted-foreground);
+  font-size: 0.82rem;
+}
+
+.td-event-tournaments summary {
+  width: fit-content;
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.td-event-tournaments ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.td-event-tournaments li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.55rem;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.td-event-tournaments li span:last-child {
+  color: var(--muted-foreground);
+  text-align: right;
+  text-transform: capitalize;
 }
 
 .td-tournament-card h3 {
@@ -448,7 +500,9 @@
 }
 
 @keyframes td-discovery-skeleton {
-  to { opacity: 0.55; }
+  to {
+    opacity: 0.55;
+  }
 }
 
 .td-pagination {

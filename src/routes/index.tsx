@@ -1,6 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ChessManagerLogo } from "@/components/brand/ChessManagerLogo";
+import { PublicResultsHeader } from "@/components/public/PublicResultsHeader";
 import { EmbeddedDemo } from "@/components/landing/EmbeddedDemo";
 import landingCss from "@/components/landing/landing.css?url";
 import clubsScreenshot from "@/assets/home-gallery/clubs.webp";
@@ -14,6 +14,9 @@ import tournamentsScreenshot from "@/assets/home-gallery/tournaments.webp";
 // The authenticated application lives under /tournaments and is untouched.
 
 export const Route = createFileRoute("/")({
+  beforeLoad: () => {
+    throw redirect({ to: "/tournaments", statusCode: 307 });
+  },
   head: () => ({
     meta: [
       { title: "ChessManager — Run tournaments, not spreadsheets" },
@@ -39,16 +42,10 @@ export const Route = createFileRoute("/")({
 function Landing() {
   return (
     <div className="lp">
-      <nav>
-        <div className="wrap">
-          <div className="logo">
-            <ChessManagerLogo className="logo-lockup" />
-          </div>
-          <div className="navlinks">
-            <a href="#features">Features</a>
-            <a href="#how">How it works</a>
-            <a href="#">Docs</a>
-          </div>
+      <PublicResultsHeader
+        className="lp-shared-nav"
+        activePage="landing"
+        actions={
           <div className="navcta">
             <Link to="/auth" className="btn btn-ghost">
               Sign in
@@ -57,8 +54,8 @@ function Landing() {
               Start free
             </Link>
           </div>
-        </div>
-      </nav>
+        }
+      />
 
       <section className="hero">
         <div className="wrap hero-grid">
