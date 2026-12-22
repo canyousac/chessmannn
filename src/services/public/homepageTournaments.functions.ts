@@ -13,7 +13,9 @@ export interface HomepageTournament {
   slug: string;
   pairing_system: string | null;
   num_rounds: number | null;
-  tournament_status: string;
+  /** The discovery RPC returns the target's lifecycle as `target_status`; older rows used `tournament_status`. */
+  target_status?: string;
+  tournament_status?: string;
   section_count?: number;
   sections?: { name: string; category: string | null }[];
   banner_url?: string | null;

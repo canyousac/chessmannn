@@ -1,6 +1,7 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { PublicResultsHeader } from "@/components/public/PublicResultsHeader";
+import { isLandingSection } from "@/lib/public/landing-sections";
 import { EmbeddedDemo } from "@/components/landing/EmbeddedDemo";
 import landingCss from "@/components/landing/landing.css?url";
 import clubsScreenshot from "@/assets/home-gallery/clubs.webp";
@@ -14,8 +15,13 @@ import tournamentsScreenshot from "@/assets/home-gallery/tournaments.webp";
 // The authenticated application lives under /tournaments and is untouched.
 
 export const Route = createFileRoute("/")({
-  beforeLoad: () => {
-    throw redirect({ to: "/tournaments", statusCode: 307 });
+  beforeLoad: ({ location }) => {
+    // Only explicit section deep links (e.g. /?section=features#features)
+    // render the landing page; every normal visit still lands on discovery.
+    const section = new URLSearchParams(location.searchStr).get("section");
+    if (!isLandingSection(section)) {
+      throw redirect({ to: "/tournaments", statusCode: 307 });
+    }
   },
   head: () => ({
     meta: [
@@ -316,7 +322,7 @@ function Landing() {
           </div>
           <div className="fl">
             <a href="#features">Features</a>
-            <a href="#">Docs</a>
+            <a href="/support?page=help">Docs</a>
             <a href="#">Contact</a>
           </div>
         </div>

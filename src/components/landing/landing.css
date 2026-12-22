@@ -76,6 +76,9 @@
 .lp section {
   padding: 72px 0;
 }
+.lp section[id] {
+  scroll-margin-top: 64px;
+}
 @media (max-width: 720px) {
   .lp section {
     padding: 52px 0;
