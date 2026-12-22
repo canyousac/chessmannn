@@ -22,4 +22,13 @@ describe("confirmed registration status responsive render", () => {
     expect(statusDesignSource).toContain("<ResponsiveStatusLayouts");
     expect(statusDesignSource).toContain('layout={bp === "mobile" ? "desktop" : bp}');
   });
+
+  it("removes the status page Back control while keeping refresh", () => {
+    expect(statusDesignSource).not.toContain("ArrowLeft");
+    expect(statusDesignSource).not.toContain("actions.onBack");
+    expect(statusDesignSource).not.toContain('? "Collapse map" : "Back"');
+    expect(statusDesignSource).toContain('aria-label="Collapse map"');
+    expect(statusDesignSource).toContain('aria-label="Refresh"');
+    expect(statusDesignSource).toContain("onClick={actions.onRefresh}");
+  });
 });

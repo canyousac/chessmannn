@@ -205,17 +205,16 @@ describe("event listing card", () => {
     expect(list?.hasAttribute("hidden")).toBe(true);
   });
 
-  it("opens the public event page from the card and no longer offers Register", () => {
-    render(<EventCard event={event} />);
-    expect(screen.queryByRole("link", { name: "Register" })).toBeNull();
-    expect(
-      screen
-        .getAllByRole("link")
-        .filter((link) => link.getAttribute("href")?.startsWith("/register")),
-    ).toHaveLength(0);
-    const view = screen.getByRole("link", { name: /View event/ });
-    expect(view.getAttribute("href")).toBe("/event/winter-open");
-    expect(view.className).toContain("td-card-view-link");
+  it("shows Register as the only action and makes the whole card follow it when registration is open", () => {
+    const { container } = render(<EventCard event={event} />);
+    const register = screen.getByRole("link", { name: "Register" });
+    expect(register.getAttribute("href")).toBe("/register/event/winter-open");
+    expect(register.className).toContain("td-card-view-link");
+    expect(register.className).toContain("td-card-register-button");
+    expect(screen.queryByRole("link", { name: /View event/ })).toBeNull();
+    const hitarea = container.querySelector(".td-card-hitarea");
+    expect(hitarea?.getAttribute("href")).toBe("/register/event/winter-open");
+    expect(hitarea?.getAttribute("aria-label")).toBe("Register for Winter Open");
   });
 
   it("shows the Join the Hype pill with the real count", () => {
@@ -226,19 +225,27 @@ describe("event listing card", () => {
     expect(hype.textContent).toContain("· 128");
   });
 
-  it("keeps the status badge correct when registration is closed or unavailable", () => {
-    const { rerender } = render(
+  it("shows View event only when registration is closed or unavailable", () => {
+    const { container, rerender } = render(
       <EventCard event={{ ...event, registration_available: false, target_status: "running" }} />,
     );
     expect(screen.getByText("Registration closed")).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Register" })).toBeNull();
-    expect(screen.getByRole("link", { name: /View event/ })).toBeTruthy();
+    const view = screen.getByRole("link", { name: "View event" });
+    expect(view.getAttribute("href")).toBe("/event/winter-open");
+    expect(view.className).toContain("td-card-view-link");
+    expect(container.querySelector(".td-card-hitarea")?.getAttribute("href")).toBe(
+      "/event/winter-open",
+    );
 
     rerender(
       <EventCard event={{ ...event, registration_available: false, target_status: "published" }} />,
     );
     expect(screen.getByText("Registration not available")).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Register" })).toBeNull();
+    expect(screen.getByRole("link", { name: "View event" }).getAttribute("href")).toBe(
+      "/event/winter-open",
+    );
   });
 });
 
@@ -267,12 +274,29 @@ describe("standalone tournament card", () => {
     expect(screen.queryByText("Verified organiser")).toBeNull();
     expect(screen.queryByRole("button", { name: /Tournaments/ })).toBeNull();
 
-    expect(screen.queryByRole("link", { name: "Register" })).toBeNull();
-    expect(screen.getByRole("link", { name: /View tournament/ }).getAttribute("href")).toBe(
-      "/t/city-championship?tab=results",
-    );
+    const register = screen.getByRole("link", { name: "Register" });
+    expect(register.getAttribute("href")).toBe("/t/city-championship/register");
+    expect(screen.queryByRole("link", { name: /View tournament/ })).toBeNull();
     const hype = screen.getByRole("button", { name: /Join the Hype/ });
     expect(hype.textContent).toContain("· 42");
+  });
+
+  it("switches a closed tournament card to View tournament for both the button and card click", () => {
+    const { container } = render(
+      <TournamentCard
+        tournament={{
+          ...tournament,
+          registration_available: false,
+          target_status: "running",
+        }}
+      />,
+    );
+    expect(screen.queryByRole("link", { name: "Register" })).toBeNull();
+    const view = screen.getByRole("link", { name: "View tournament" });
+    expect(view.getAttribute("href")).toBe("/t/city-championship?tab=results");
+    expect(container.querySelector(".td-card-hitarea")?.getAttribute("href")).toBe(
+      "/t/city-championship?tab=results",
+    );
   });
 
   it("uses calendar-day countdown wording without negative values", () => {

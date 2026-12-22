@@ -364,8 +364,6 @@ export function ClassicEventDetailPage() {
         </div>
       </div>
 
-      <EventHomepageVisibilitySection eventId={id} slug={ev.slug} />
-
       <Tabs
         value={
           ((tab === "details" || tab === "feedback") && !canManage) ||
@@ -682,7 +680,7 @@ export function ClassicEventDetailPage() {
           </TabsContent>
         )}
         {canManage && (
-          <TabsContent value="details" className="pt-4">
+          <TabsContent value="details" className="space-y-4 pt-4">
             <EventDetailsPanel
               id={id}
               onArchive={() => setArchiveOpen(true)}
@@ -704,6 +702,7 @@ export function ClassicEventDetailPage() {
                 })
               }
             />
+            <EventHomepageVisibilitySection eventId={id} slug={ev.slug} />
           </TabsContent>
         )}
       </Tabs>

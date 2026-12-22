@@ -15,7 +15,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, animate, motion } from "motion/react";
 import { TicketQr } from "@/components/ticket/TicketQr";
-import { ChessManagerBrand } from "@/components/brand/ChessManagerBrand";
+import { ChessManagerLogo } from "@/components/brand/ChessManagerLogo";
 import { useStatusBreakpoint } from "@/hooks/useStatusBreakpoint";
 import { ResponsiveStatusLayouts } from "@/components/registration/public/status/ResponsiveStatusLayouts";
 import { WhatsappLogo } from "@/components/registration/public/WhatsappLogo";
@@ -24,7 +24,6 @@ import { venueDirectionsUrl, venueMapEmbedUrl } from "@/lib/registration/publicL
 import { participantPaymentStatusLabel } from "@/lib/payment";
 import { registerAnotherPlayerPath } from "@/lib/registration/public-link";
 import {
-  ArrowLeft,
   ArrowUpRight,
   CalendarPlus,
   Check,
@@ -661,7 +660,7 @@ function BentoStatus({ d, layout, phase, actions, passRef, banner }) {
         )}
       >
         <header className="mb-5 flex items-center justify-between border-b border-white/10 pb-4">
-          <ChessManagerBrand size="sm" layout="horizontal" className="text-white" />
+          <ChessManagerLogo className="h-7 w-auto text-white" />
           <button
             type="button"
             aria-label="Share registration"
@@ -1242,18 +1241,16 @@ function MobileStatus({ d, phase, actions, passRef }) {
         </div>
       </div>
 
-      {/* top buttons */}
-      <Fab
-        aria-label={p > 0.5 ? "Collapse map" : "Back"}
-        onClick={() => (p > 0.5 ? go(0, 0, 0.46) : actions.onBack?.())}
-        className="absolute left-3 top-3 z-[8]"
-      >
-        {p > 0.5 ? (
+      {/* top controls: only the expanded-map collapse remains on the left */}
+      {p > 0.5 ? (
+        <Fab
+          aria-label="Collapse map"
+          onClick={() => go(0, 0, 0.46)}
+          className="absolute left-3 top-3 z-[8]"
+        >
           <ChevronDown className="h-5 w-5" aria-hidden />
-        ) : (
-          <ArrowLeft className="h-5 w-5" aria-hidden />
-        )}
-      </Fab>
+        </Fab>
+      ) : null}
       <Fab
         aria-label="Refresh"
         onClick={actions.onRefresh}
@@ -1262,7 +1259,7 @@ function MobileStatus({ d, phase, actions, passRef }) {
         <RefreshCw className="h-[19px] w-[19px]" aria-hidden />
       </Fab>
       <div className="pointer-events-none absolute left-1/2 top-3 z-[8] -translate-x-1/2">
-        <ChessManagerBrand size="xs" layout="horizontal" className="text-white" />
+        <ChessManagerLogo className="h-6 w-auto text-white" />
       </div>
 
       <QrDialog open={qrOpen} onClose={() => setQrOpen(false)} d={d} />
@@ -1396,7 +1393,6 @@ export default function RegistrationStatusDesign({
 
   const safeRegisterPath = registerAnotherPlayerPath(registerAgainHref ?? status.registerPath);
   const actions = {
-    onBack: () => window.history.back(),
     onMenu: share,
     onRefresh,
     onRegisterAnother: safeRegisterPath

@@ -93,6 +93,7 @@
 }
 
 .td-tournament-card {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -101,9 +102,29 @@
   border: 1px solid var(--border);
   border-radius: 1rem;
   background: var(--card);
+  cursor: pointer;
   transition:
     border-color 160ms ease,
     transform 160ms ease;
+}
+
+.td-card-hitarea {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  text-decoration: none;
+}
+
+.td-card-hitarea:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.td-event-tournaments button.td-event-tournaments-toggle,
+.td-card-hype {
+  position: relative;
+  z-index: 2;
 }
 
 .td-tournament-card:hover {
@@ -405,6 +426,8 @@
 }
 
 .td-card-view {
+  position: relative;
+  z-index: 2;
   min-width: 0;
   margin-left: auto;
 }
