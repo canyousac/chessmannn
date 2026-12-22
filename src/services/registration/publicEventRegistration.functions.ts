@@ -19,6 +19,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getRequestIP } from "@tanstack/react-start/server";
 
+import { getPublicSupabaseServerConfig } from "@/integrations/supabase/config";
+
 import {
   buildTournamentOptions,
   validateEventTournamentSubmission,
@@ -199,9 +201,14 @@ function rejectionFrom(message: string): PublicEventRegistrationRejected | null 
   return null;
 }
 
-/** Anonymous, RLS-scoped client. Keys are read at request time (ADR-0014). */
+/**
+ * Anonymous, RLS-scoped client. Keys are read at request time (ADR-0014); the
+ * existing project's public anon config is the same source public discovery
+ * uses, so local previews without private env files still read public forms.
+ */
 function anonClient(): SupabaseClient {
-  return createClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!, {
+  const { url, key } = getPublicSupabaseServerConfig();
+  return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
 }
@@ -384,23 +391,25 @@ export const getPublicEventRegistrationIndex = createServerFn({ method: "GET" })
  * event a player may select. `form` is null when the organizer has not
  * published a combined form, and the caller falls back to the chooser.
  */
+export async function loadPublicEventRegistrationForm(
+  slug: string,
+): Promise<PublicEventRegistrationForm> {
+  const supabase = anonClient();
+  const { data: payload, error } = await supabase.rpc("public_event_registration_form", {
+    _slug: slug,
+  });
+  if (error) throw rpcFailure("public_event_registration_form", slug, error);
+  if (!payload) throw new PublicEventRegistrationNotFound(slug);
+  const raw = payload as unknown as RawEventForm;
+  const config = await readFormConfig(supabase, raw.form?.id ?? null);
+  return decorate(raw, config.selection, config.fee, config.couponEnabled);
+}
+
 export const getPublicEventRegistrationForm = createServerFn({ method: "GET" })
   .inputValidator((data: unknown) => eventSlugSchema.parse(data))
-  .handler(async ({ data }): Promise<PublicEventRegistrationForm> => {
-    if (!process.env["SUPABASE_URL"] || !process.env["SUPABASE_PUBLISHABLE_KEY"]) {
-      console.error("[event-registration] missing Supabase server configuration");
-      throw new Error(encodeEventFailure("CONFIG_MISSING"));
-    }
-    const supabase = anonClient();
-    const { data: payload, error } = await supabase.rpc("public_event_registration_form", {
-      _slug: data.slug,
-    });
-    if (error) throw rpcFailure("public_event_registration_form", data.slug, error);
-    if (!payload) throw new PublicEventRegistrationNotFound(data.slug);
-    const raw = payload as unknown as RawEventForm;
-    const config = await readFormConfig(supabase, raw.form?.id ?? null);
-    return decorate(raw, config.selection, config.fee, config.couponEnabled);
-  });
+  .handler(({ data }): Promise<PublicEventRegistrationForm> =>
+    loadPublicEventRegistrationForm(data.slug),
+  );
 
 /**
  * The single anonymous event-level write path. One submission creates one

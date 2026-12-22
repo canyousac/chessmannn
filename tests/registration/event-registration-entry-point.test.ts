@@ -41,9 +41,11 @@ describe("event registration entry point", () => {
   const control = readFileSync("src/components/tournaments/SharePublicPageButton.tsx", "utf8");
   const shareCard = readFileSync("src/components/tournaments/ShareCard.tsx", "utf8");
 
-  it("keeps the public event page free of any registration CTA", () => {
+  it("shows the event-level Register CTA only from authoritative availability", () => {
+    expect(source).toContain('usePublicListingRegistration("event", slug)');
+    expect(source).toContain('to="/register/event/$slug"');
+    expect(source).toMatch(/registration\.data\?\.available\s*&&\s*registration\.data\.href/);
     expect(source).not.toContain("Register for this event");
-    expect(source).not.toContain("/register/event/$slug");
   });
 
   it("still shows event information and sections publicly", () => {

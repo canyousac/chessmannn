@@ -95,7 +95,7 @@ describe("event homepage listings", () => {
     expect(migration).toMatch(/publication_state = 'unpublished'/i);
   });
 
-  it("serves one event-level public result with its existing registration and event links", () => {
+  it("serves one event-level public result with its existing event links and detail-page registration", () => {
     expect(migration).toMatch(/create or replace function public\.public_homepage_discovery/i);
     expect(migration).toMatch(/'event'::text[\s\S]*?from public\.event_homepage_submissions/i);
     expect(migration).toMatch(
@@ -113,7 +113,7 @@ describe("event homepage listings", () => {
     expect(adminCard).toMatch(/Existing public event page/);
     expect(adminCard).toMatch(/Existing event registration/);
     expect(discovery).toMatch(/to="\/event\/\$slug"/);
-    expect(discovery).toMatch(/to="\/register\/event\/\$slug"/);
+    expect(discovery).not.toMatch(/to="\/register\/event\/\$slug"/);
     expect(discovery).toMatch(/listingKind\(tournament\) === "event"/);
   });
 });

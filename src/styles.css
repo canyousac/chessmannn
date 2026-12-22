@@ -4981,6 +4981,28 @@ table th {
   color: var(--event-muted);
   font-size: 15px;
 }
+.event-public-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: -8px 0 22px;
+}
+.event-public-actions:empty,
+.tournament-public-cta:empty {
+  display: none;
+}
+.event-public-actions .event-public-go,
+.tournament-public-cta .event-public-go {
+  text-decoration: none;
+}
+.tournament-public-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: -6px 0 18px;
+}
 @media (max-width: 860px) {
   .event-public-summary {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -5492,4 +5514,91 @@ table th {
 }
 @media (prefers-reduced-motion: reduce) {
   .onboarding-step { animation: none; }
+}
+
+/* Join the Hype — shared engagement pill (discovery cards + public detail pages). */
+.hype-pill {
+  --hype-surface: var(--card);
+  --hype-line: var(--border);
+  --hype-text: var(--foreground);
+  --hype-muted: var(--muted-foreground);
+  --hype-flame: oklch(0.7 0.18 50);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--hype-line) 88%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--hype-surface) 74%, transparent);
+  color: var(--hype-text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--hype-text) 8%, transparent);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 120ms ease;
+}
+.hype-pill:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--hype-flame) 45%, var(--hype-line));
+  background: color-mix(in srgb, var(--hype-surface) 88%, transparent);
+}
+.hype-pill:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.hype-pill:focus-visible {
+  outline: 2px solid var(--ring, var(--primary));
+  outline-offset: 2px;
+}
+.hype-pill:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.hype-pill-flame {
+  width: 0.95em;
+  height: 0.95em;
+  flex: none;
+  color: var(--hype-flame);
+}
+.hype-pill.is-hyped {
+  border-color: color-mix(in srgb, var(--hype-flame) 55%, var(--hype-line));
+  background: color-mix(in srgb, var(--hype-flame) 16%, var(--hype-surface));
+}
+.hype-pill-count {
+  color: var(--hype-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.hype-pill.is-hyped .hype-pill-count {
+  color: color-mix(in srgb, var(--hype-flame) 65%, var(--hype-text));
+}
+.hype-pill--sm {
+  min-height: 2.25rem;
+  gap: 0.35rem;
+  padding: 0 0.8rem;
+  font-size: 0.8125rem;
+}
+.hype-pill--lg {
+  font-size: 0.9375rem;
+}
+.event-public .hype-pill {
+  --hype-surface: var(--event-card);
+  --hype-line: var(--event-line);
+  --hype-text: var(--event-text);
+  --hype-muted: var(--event-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hype-pill,
+  .hype-pill:active:not(:disabled) {
+    transition: none;
+    transform: none;
+  }
 }

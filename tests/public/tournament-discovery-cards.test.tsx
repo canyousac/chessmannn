@@ -8,6 +8,8 @@ import type { ReactNode } from "react";
 
 const mocks = vi.hoisted(() => ({
   fetchTournaments: vi.fn(),
+  navigate: vi.fn(),
+  session: null as null | { user: { id: string } },
 }));
 
 vi.mock("@tanstack/react-start", () => ({
@@ -15,6 +17,7 @@ vi.mock("@tanstack/react-start", () => ({
 }));
 
 vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => mocks.navigate,
   Link: ({
     to,
     params,
@@ -24,17 +27,34 @@ vi.mock("@tanstack/react-router", () => ({
   }: {
     to: string;
     params?: { slug?: string };
-    search?: { tab?: string };
+    search?: Record<string, string | undefined>;
     children?: ReactNode;
     className?: string;
   }) => {
     const path = to.replace("$slug", params?.slug ?? "");
-    const query = search?.tab ? `?tab=${search.tab}` : "";
+    const query = search
+      ? new URLSearchParams(
+          Object.entries(search).flatMap(([key, value]) =>
+            value === undefined ? [] : [[key, value]],
+          ),
+        ).toString()
+      : "";
     return (
-      <a href={`${path}${query}`} {...rest}>
+      <a href={`${path}${query ? `?${query}` : ""}`} {...rest}>
         {children}
       </a>
     );
+  },
+}));
+
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: {
+    auth: {
+      getSession: vi.fn(async () => ({ data: { session: mocks.session } })),
+      onAuthStateChange: vi.fn(() => ({
+        data: { subscription: { unsubscribe: vi.fn() } },
+      })),
+    },
   },
 }));
 
@@ -42,9 +62,15 @@ vi.mock("@/services/public/homepageTournaments.functions", () => ({
   getPublicHomepageTournaments: vi.fn(),
 }));
 
+vi.mock("@/services/public/listingHypes.functions", () => ({
+  addListingHype: vi.fn(),
+  removeListingHype: vi.fn(),
+  getListingHypeStates: vi.fn(),
+}));
+
 // The discovery header keeps the appearance button, which pulls its own server functions.
 vi.mock("@/components/public/PublicAppearanceControls", () => ({
-  PublicAppearanceMenuButton: () => null,
+  PublicAppearanceMenuButton: () => <button type="button" aria-label="Open appearance menu" />,
 }));
 
 import {
@@ -58,6 +84,7 @@ import type { HomepageTournament } from "@/services/public/homepageTournaments.f
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  mocks.session = null;
 });
 
 const event: HomepageTournament = {
@@ -85,6 +112,8 @@ const event: HomepageTournament = {
   academy_logo: null,
   academy_verified: true,
   registration_available: true,
+  hype_count: 128,
+  viewer_hyped: false,
 };
 
 function calendarDate(daysFromToday: number) {
@@ -113,6 +142,8 @@ const tournament: HomepageTournament = {
   academy_logo: null,
   academy_verified: false,
   registration_available: true,
+  hype_count: 42,
+  viewer_hyped: false,
 };
 
 describe("event listing card", () => {
@@ -174,17 +205,28 @@ describe("event listing card", () => {
     expect(list?.hasAttribute("hidden")).toBe(true);
   });
 
-  it("makes Register the primary link when registration is open", () => {
+  it("opens the public event page from the card and no longer offers Register", () => {
     render(<EventCard event={event} />);
-    const register = screen.getByRole("link", { name: "Register" });
-    expect(register.getAttribute("href")).toBe("/register/event/winter-open");
-    expect(register.className).toContain("td-card-register-button");
-    expect(screen.getByRole("link", { name: /View event/ }).getAttribute("href")).toBe(
-      "/event/winter-open",
-    );
+    expect(screen.queryByRole("link", { name: "Register" })).toBeNull();
+    expect(
+      screen
+        .getAllByRole("link")
+        .filter((link) => link.getAttribute("href")?.startsWith("/register")),
+    ).toHaveLength(0);
+    const view = screen.getByRole("link", { name: /View event/ });
+    expect(view.getAttribute("href")).toBe("/event/winter-open");
+    expect(view.className).toContain("td-card-view-link");
   });
 
-  it("does not render a Register action when registration is closed or unavailable", () => {
+  it("shows the Join the Hype pill with the real count", () => {
+    render(<EventCard event={event} />);
+    const hype = screen.getByRole("button", { name: /Join the Hype/ });
+    expect(hype.getAttribute("aria-pressed")).toBe("false");
+    expect(hype.textContent).toContain("Join the Hype");
+    expect(hype.textContent).toContain("· 128");
+  });
+
+  it("keeps the status badge correct when registration is closed or unavailable", () => {
     const { rerender } = render(
       <EventCard event={{ ...event, registration_available: false, target_status: "running" }} />,
     );
@@ -225,12 +267,12 @@ describe("standalone tournament card", () => {
     expect(screen.queryByText("Verified organiser")).toBeNull();
     expect(screen.queryByRole("button", { name: /Tournaments/ })).toBeNull();
 
-    expect(screen.getByRole("link", { name: "Register" }).getAttribute("href")).toBe(
-      "/t/city-championship/register",
-    );
+    expect(screen.queryByRole("link", { name: "Register" })).toBeNull();
     expect(screen.getByRole("link", { name: /View tournament/ }).getAttribute("href")).toBe(
       "/t/city-championship?tab=results",
     );
+    const hype = screen.getByRole("button", { name: /Join the Hype/ });
+    expect(hype.textContent).toContain("· 42");
   });
 
   it("uses calendar-day countdown wording without negative values", () => {
@@ -382,6 +424,7 @@ describe("discovery page header and heading", () => {
   }
 
   it("keeps only the brand and a Tournaments heading without navigation or listing counts", async () => {
+    window.history.replaceState({}, "", "/tournaments");
     mocks.fetchTournaments.mockResolvedValue({ items: [event, tournament], total: 2 });
     renderPage();
 
@@ -396,6 +439,42 @@ describe("discovery page header and heading", () => {
     expect(screen.queryByText("Discover Chess Tournaments and Events")).toBeNull();
     expect(screen.queryByText(/multi-tournament events/i)).toBeNull();
     expect(screen.getAllByText("Registration open")).toHaveLength(2);
+
+    const login = screen.getByRole("link", { name: "Login to ChessManager" });
+    expect(login.getAttribute("href")).toBe("/auth?redirect=%2Ftournaments");
+    const menu = screen.getByRole("button", { name: "Open appearance menu" });
+    expect(login.compareDocumentPosition(menu) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("shows the workspace control instead of Login for an authenticated visitor", async () => {
+    mocks.session = { user: { id: "user-1" } };
+    mocks.fetchTournaments.mockResolvedValue({ items: [event], total: 1 });
+    renderPage();
+
+    const workspace = await screen.findByRole("link", {
+      name: "Open your ChessManager workspace",
+    });
+    expect(workspace.getAttribute("href")).toBe("/workspace/tournaments");
+    expect(screen.queryByRole("link", { name: "Login to ChessManager" })).toBeNull();
+  });
+
+  it("sends the Most hyped sort to discovery and includes it in active filters", async () => {
+    mocks.fetchTournaments.mockResolvedValue({ items: [event], total: 1 });
+    renderPage();
+    await waitFor(() => expect(mocks.fetchTournaments).toHaveBeenCalled());
+    expect(mocks.fetchTournaments.mock.calls[0]?.[0].data.sort).toBe("default");
+
+    fireEvent.click(screen.getByRole("button", { name: "Filter tournaments and events" }));
+    const sort = await screen.findByLabelText("Sort tournaments");
+    fireEvent.click(sort);
+    fireEvent.click(await screen.findByRole("option", { name: "Most hyped" }));
+
+    await waitFor(() =>
+      expect(mocks.fetchTournaments.mock.calls.at(-1)?.[0].data.sort).toBe("hyped"),
+    );
+    expect(screen.getByRole("button", { name: "Filter tournaments and events" }).textContent).toBe(
+      "1",
+    );
   });
 });
 

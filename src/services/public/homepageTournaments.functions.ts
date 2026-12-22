@@ -1,8 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { anonClient } from "@/services/events/loadPublicEvent.server";
+import { viewerClient } from "./viewerClient.server";
 
 export type HomepageTournamentStatus = "all" | "live" | "upcoming";
+export type HomepageTournamentSort = "default" | "hyped";
 
 export interface HomepageTournament {
   submission_id: string;
@@ -28,6 +30,9 @@ export interface HomepageTournament {
   /** True when the organizer's saved branding document marks the organiser as verified. */
   academy_verified?: boolean;
   registration_available: boolean;
+  /** Null when the hype migration has not been applied yet. */
+  hype_count?: number | null;
+  viewer_hyped?: boolean;
 }
 
 export interface HomepageTournamentPage {
@@ -143,6 +148,7 @@ const homepageInputSchema = z
     format: z.string().trim().max(40).optional().default(""),
     dateFrom: z.iso.date().nullable().optional().default(null),
     dateTo: z.iso.date().nullable().optional().default(null),
+    sort: z.enum(["default", "hyped"]).optional().default("default"),
     limit: z.number().int().min(1).max(40).optional().default(12),
     offset: z.number().int().min(0).max(100_000).optional().default(0),
   })
@@ -151,10 +157,91 @@ const homepageInputSchema = z
     path: ["dateTo"],
   });
 
+const MISSING_RPC_CODES = new Set(["PGRST202", "42883"]);
+
+function normalizeHypeCount(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value))) {
+    return Number(value);
+  }
+  return null;
+}
+
+function listingIdentity(item: HomepageTournament) {
+  if (item.target_type === "event") {
+    return item.event_id ? (`event:${item.event_id}` as const) : null;
+  }
+  return item.tournament_id ? (`tournament:${item.tournament_id}` as const) : null;
+}
+
+/**
+ * Fallback used only before the hype migration is applied to the discovery
+ * RPC: reads aggregate counts for the visible page in two batch RPCs (never
+ * one query per card). Returns null when the hype RPCs are unavailable too.
+ */
+async function loadHypeStatesForItems(client: AnonymousClient, items: HomepageTournament[]) {
+  const tournamentIds = Array.from(
+    new Set(
+      items
+        .filter((item) => item.target_type !== "event")
+        .map((item) => item.tournament_id)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  );
+  const eventIds = Array.from(
+    new Set(
+      items
+        .filter((item) => item.target_type === "event")
+        .map((item) => item.event_id)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  );
+
+  const empty = { data: [] as Array<Record<string, unknown>>, error: null };
+  const [tournamentResult, eventResult] = await Promise.all([
+    tournamentIds.length
+      ? client.rpc("listing_hype_states", {
+          _listing_type: "tournament",
+          _listing_ids: tournamentIds,
+        })
+      : Promise.resolve(empty),
+    eventIds.length
+      ? client.rpc("listing_hype_states", {
+          _listing_type: "event",
+          _listing_ids: eventIds,
+        })
+      : Promise.resolve(empty),
+  ]);
+  if (tournamentResult.error || eventResult.error) return null;
+
+  const states = new Map<string, { hype_count: number; viewer_hyped: boolean }>();
+  for (const [type, rows] of [
+    ["tournament", tournamentResult.data],
+    ["event", eventResult.data],
+  ] as const) {
+    for (const row of (rows ?? []) as Array<Record<string, unknown>>) {
+      states.set(`${type}:${String(row.listing_id)}`, {
+        hype_count: Number(row.hype_count ?? 0),
+        viewer_hyped: row.viewer_hyped === true,
+      });
+    }
+  }
+  return states;
+}
+
+function compareHypeRank(a: HomepageTournament, b: HomepageTournament) {
+  const hype = (b.hype_count ?? 0) - (a.hype_count ?? 0);
+  if (hype !== 0) return hype;
+  const aDate = a.start_date ?? "9999-12-31";
+  const bDate = b.start_date ?? "9999-12-31";
+  if (aDate !== bDate) return aDate < bDate ? -1 : 1;
+  return a.name.localeCompare(b.name);
+}
+
 export const getPublicHomepageTournaments = createServerFn({ method: "GET" })
   .inputValidator((data: unknown) => homepageInputSchema.parse(data))
   .handler(async ({ data }): Promise<HomepageTournamentPage> => {
-    const params = {
+    const legacyParams = {
       _search: data.search || null,
       _location: data.location || null,
       _status: data.status,
@@ -164,15 +251,45 @@ export const getPublicHomepageTournaments = createServerFn({ method: "GET" })
       _limit: data.limit,
       _offset: data.offset,
     };
-    const client = anonClient();
-    let { data: rows, error } = await client.rpc("public_homepage_discovery", params);
-    if (error && ["PGRST202", "42883"].includes(error.code ?? "")) {
-      ({ data: rows, error } = await client.rpc("public_tournament_homepage", params));
+    const client = viewerClient();
+    let legacyRpc = false;
+    let { data: rows, error } = await client.rpc("public_homepage_discovery", {
+      ...legacyParams,
+      _sort: data.sort,
+    });
+    if (error && MISSING_RPC_CODES.has(error.code ?? "")) {
+      // Discover RPC predates the hype migration: keep discovery working.
+      legacyRpc = true;
+      ({ data: rows, error } = await client.rpc("public_homepage_discovery", legacyParams));
+      if (error && MISSING_RPC_CODES.has(error.code ?? "")) {
+        ({ data: rows, error } = await client.rpc("public_tournament_homepage", legacyParams));
+      }
     }
     if (error) throw new Error("Tournament discovery is temporarily unavailable.");
     const result = (rows ?? []) as (HomepageTournament & { total_count: number | string })[];
-    const items = result.map(({ total_count: _count, ...item }) => item);
-    const verification = await loadListingVerification(client, items).catch(
+    let items: HomepageTournament[] = result.map(({ total_count: _count, ...item }) => ({
+      ...item,
+      hype_count: normalizeHypeCount(item.hype_count),
+      viewer_hyped: item.viewer_hyped === true,
+    }));
+
+    if (legacyRpc && items.length > 0) {
+      const states = await loadHypeStatesForItems(client, items).catch(() => null);
+      if (states) {
+        items = items.map((item) => {
+          const identity = listingIdentity(item);
+          const state = identity ? states.get(identity) : undefined;
+          return {
+            ...item,
+            hype_count: state?.hype_count ?? 0,
+            viewer_hyped: state?.viewer_hyped ?? false,
+          };
+        });
+        if (data.sort === "hyped") items = [...items].sort(compareHypeRank);
+      }
+    }
+
+    const verification = await loadListingVerification(anonClient(), items).catch(
       () => new Map<string, boolean>(),
     );
     return {
