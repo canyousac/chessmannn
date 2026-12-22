@@ -296,6 +296,19 @@ export {
 } from "./confirmation";
 
 export {
+  allocateTournamentSequence,
+  deriveRegistrationCode,
+  formatTournamentRegistrationNumber,
+  isValidRegistrationCode,
+  normalizeRegistrationCode,
+  parseRegistrationNumber,
+  pickAvailableRegistrationCode,
+  resolveCanonicalRegistrationNumber,
+  type CanonicalRegistrationNumberInput,
+  type ParsedRegistrationNumber,
+} from "./numbering";
+
+export {
   resolveStatusTimeline,
   type StatusStep,
   type StatusStepState,

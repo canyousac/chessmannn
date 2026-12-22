@@ -113,6 +113,44 @@ export function parseRegistrationNumber(value: string): ParsedRegistrationNumber
 }
 
 /**
+ * Picks the public registration number a consumer must display, from values
+ * already stored on registration records. It never generates or rewrites a
+ * number.
+ *
+ * - A tournament-scoped registration owns its number (`OPE-0001`).
+ * - An event-level parent row has `tournament_id === null`; its tournament
+ *   entries own the tournament-scoped numbers, so the first numbered entry
+ *   wins. This is why an approved event parent's legacy `REG-000590` must
+ *   never be shown in place of its entry's `OPE-0001`.
+ * - A parent with no tournament entries (an event form that offers no
+ *   tournament choice) keeps its own stored number.
+ *
+ * Mirrors `public.registration_canonical_number(uuid)` in SQL.
+ */
+export interface CanonicalRegistrationNumberInput {
+  registration: {
+    tournament_id: string | null;
+    registration_number: string | null;
+  };
+  /** Child tournament entries of an event-level parent registration. */
+  entries?: ReadonlyArray<{ registration_number: string | null }>;
+}
+
+export function resolveCanonicalRegistrationNumber(
+  input: CanonicalRegistrationNumberInput,
+): string | null {
+  if (input.registration.tournament_id !== null) {
+    return input.registration.registration_number ?? null;
+  }
+  for (const entry of input.entries ?? []) {
+    if (entry.registration_number && parseRegistrationNumber(entry.registration_number)) {
+      return entry.registration_number;
+    }
+  }
+  return input.registration.registration_number ?? null;
+}
+
+/**
  * Pure model of the database allocator, used by tests and by nothing else:
  * `next_seq` is the value to hand out next, incremented atomically in SQL by a
  * single `INSERT .. ON CONFLICT DO UPDATE .. RETURNING` statement.
