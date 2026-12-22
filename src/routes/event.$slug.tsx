@@ -196,7 +196,18 @@ function PublicEventPage() {
                     Register
                   </Link>
                 </Button>
-              ) : null}
+              ) : registration.isPending ? null : (
+                <Button
+                  asChild
+                  size="lg"
+                  variant="default"
+                  className="event-public-go event-public-view"
+                >
+                  <Link to="/event/$slug" params={{ slug: event.slug }}>
+                    View event
+                  </Link>
+                </Button>
+              )}
               <ListingHypeButton
                 listingType="event"
                 listingId={event.id}

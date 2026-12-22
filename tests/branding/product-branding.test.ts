@@ -25,9 +25,14 @@ describe("product branding", () => {
     expect(src).not.toMatch(/Blitzing/);
   });
 
-  it("uses the correct ChessManager brand lockup on the public status pass", () => {
+  it("uses the public discovery ChessManager logo on the public status pass", () => {
     const status = read("src/components/registration/public/status/RegistrationStatusDesign.jsx");
-    expect(status).toContain('<ChessManagerBrand size="sm" layout="horizontal"');
+    expect(status).toContain(
+      'import { ChessManagerLogo } from "@/components/brand/ChessManagerLogo"',
+    );
+    expect(status).toContain('<ChessManagerLogo className="h-7 w-auto text-white" />');
+    expect(status).toContain('<ChessManagerLogo className="h-6 w-auto text-white" />');
+    expect(status).not.toContain("ChessManagerBrand");
     expect(status).toContain('aria-label="Share registration"');
     expect(status).not.toContain('<span className="block h-3 w-3 rounded-sm bg-white" />');
   });

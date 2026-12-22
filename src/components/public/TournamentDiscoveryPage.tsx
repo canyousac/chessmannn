@@ -439,11 +439,11 @@ function AcademyLine({
   );
 }
 
-function CardActions({ viewTo, hypeSlot }: { viewTo: ReactNode; hypeSlot?: ReactNode }) {
+function CardActions({ action, hypeSlot }: { action: ReactNode; hypeSlot?: ReactNode }) {
   return (
     <div className="td-card-actions">
       {hypeSlot}
-      <div className="td-card-view">{viewTo}</div>
+      <div className="td-card-view">{action}</div>
     </div>
   );
 }
@@ -472,20 +472,88 @@ function CardHype({ item }: { item: HomepageTournament }) {
   );
 }
 
+function CardActionLink({
+  item,
+  variant,
+}: {
+  item: HomepageTournament;
+  variant: "hitarea" | "cta";
+}) {
+  const kind = listingKind(item);
+  const registrationOpen = item.registration_available === true;
+  const className = variant === "hitarea" ? "td-card-hitarea" : "td-card-view-link";
+  const actionClassName = registrationOpen ? `${className} td-card-register-button` : className;
+  const ariaLabel =
+    variant === "hitarea"
+      ? registrationOpen
+        ? `Register for ${item.name}`
+        : kind === "event"
+          ? `View event ${item.name}`
+          : `View tournament ${item.name}`
+      : undefined;
+  const content =
+    variant === "hitarea" ? null : (
+      <>
+        {registrationOpen ? "Register" : kind === "event" ? "View event" : "View tournament"}{" "}
+        <ArrowRight size={16} aria-hidden="true" />
+      </>
+    );
+
+  if (kind === "event") {
+    return registrationOpen ? (
+      <Link
+        to="/register/event/$slug"
+        params={{ slug: item.slug }}
+        className={actionClassName}
+        aria-label={ariaLabel}
+      >
+        {content}
+      </Link>
+    ) : (
+      <Link
+        to="/event/$slug"
+        params={{ slug: item.slug }}
+        className={actionClassName}
+        aria-label={ariaLabel}
+      >
+        {content}
+      </Link>
+    );
+  }
+
+  return registrationOpen ? (
+    <Link
+      to="/t/$slug/register"
+      params={{ slug: item.slug }}
+      className={actionClassName}
+      aria-label={ariaLabel}
+    >
+      {content}
+    </Link>
+  ) : (
+    <Link
+      to="/t/$slug"
+      params={{ slug: item.slug }}
+      search={{ tab: "results" }}
+      className={actionClassName}
+      aria-label={ariaLabel}
+    >
+      {content}
+    </Link>
+  );
+}
+
 export function TournamentCard({ tournament }: { tournament: HomepageTournament }) {
   if (listingKind(tournament) === "event") return <EventCard event={tournament} />;
 
   return (
     <article className="td-tournament-card">
+      <CardActionLink item={tournament} variant="hitarea" />
       <div className="td-card-top">
         <ListingLiveMarker item={tournament} />
         <RegistrationStatusBadge item={tournament} />
       </div>
-      <h3>
-        <Link to="/t/$slug" params={{ slug: tournament.slug }} search={{ tab: "results" }}>
-          {tournament.name}
-        </Link>
-      </h3>
+      <h3>{tournament.name}</h3>
       <AcademyLine
         name={tournament.academy_name}
         logo={tournament.academy_logo}
@@ -503,16 +571,7 @@ export function TournamentCard({ tournament }: { tournament: HomepageTournament 
       />
       <CardActions
         hypeSlot={<CardHype item={tournament} />}
-        viewTo={
-          <Link
-            className="td-card-view-link"
-            to="/t/$slug"
-            params={{ slug: tournament.slug }}
-            search={{ tab: "results" }}
-          >
-            View tournament <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        }
+        action={<CardActionLink item={tournament} variant="cta" />}
       />
     </article>
   );
@@ -526,6 +585,7 @@ export function EventCard({ event }: { event: HomepageTournament }) {
 
   return (
     <article className="td-tournament-card td-event-card">
+      <CardActionLink item={event} variant="hitarea" />
       <div className="td-event-banner-frame">
         <img
           className="td-event-banner"
@@ -538,11 +598,7 @@ export function EventCard({ event }: { event: HomepageTournament }) {
           <RegistrationStatusBadge item={event} />
         </div>
       </div>
-      <h3>
-        <Link to="/event/$slug" params={{ slug: event.slug }}>
-          {event.name}
-        </Link>
-      </h3>
+      <h3>{event.name}</h3>
       <AcademyLine
         name={event.academy_name}
         logo={event.academy_logo}
@@ -603,11 +659,7 @@ export function EventCard({ event }: { event: HomepageTournament }) {
       ) : null}
       <CardActions
         hypeSlot={<CardHype item={event} />}
-        viewTo={
-          <Link className="td-card-view-link" to="/event/$slug" params={{ slug: event.slug }}>
-            View event <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        }
+        action={<CardActionLink item={event} variant="cta" />}
       />
     </article>
   );

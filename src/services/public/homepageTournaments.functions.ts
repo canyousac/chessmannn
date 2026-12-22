@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { anonClient } from "@/services/events/loadPublicEvent.server";
+import { listingKind } from "@/lib/public/discovery-state";
+import { resolvePublicListingRegistration } from "@/services/registration/publicListingRegistration.server";
 import { viewerClient } from "./viewerClient.server";
 
 export type HomepageTournamentStatus = "all" | "live" | "upcoming";
@@ -238,6 +240,27 @@ function compareHypeRank(a: HomepageTournament, b: HomepageTournament) {
   return a.name.localeCompare(b.name);
 }
 
+/**
+ * The discovery RPC only reports whether a published form exists. Resolve the
+ * same authoritative availability decision used by the public registration
+ * pages for the listings that could accept entries, bounded so one page cannot
+ * fan out unbounded database work.
+ */
+async function resolveDiscoveryRegistration(items: HomepageTournament[]) {
+  const available = new Map<string, boolean>();
+  const candidates = items.filter((item) => item.registration_available);
+  let next = 0;
+  async function worker() {
+    while (next < candidates.length) {
+      const item = candidates[next++]!;
+      const state = await resolvePublicListingRegistration(listingKind(item), item.slug);
+      available.set(item.submission_id, state.available);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(6, candidates.length) }, worker));
+  return available;
+}
+
 export const getPublicHomepageTournaments = createServerFn({ method: "GET" })
   .inputValidator((data: unknown) => homepageInputSchema.parse(data))
   .handler(async ({ data }): Promise<HomepageTournamentPage> => {
@@ -292,10 +315,15 @@ export const getPublicHomepageTournaments = createServerFn({ method: "GET" })
     const verification = await loadListingVerification(anonClient(), items).catch(
       () => new Map<string, boolean>(),
     );
+    const registration = await resolveDiscoveryRegistration(items).catch(
+      () => new Map<string, boolean>(),
+    );
     return {
       items: items.map((item) => ({
         ...item,
         academy_verified: verification.get(item.submission_id) === true,
+        registration_available:
+          item.registration_available && registration.get(item.submission_id) === true,
       })),
       total: Number(result[0]?.total_count ?? 0),
     };

@@ -24,14 +24,19 @@ describe("public discovery and detail actions", () => {
     expect(menuIndex).toBeGreaterThan(authIndex);
   });
 
-  it("removes Register from discovery cards and keeps View event/tournament as the CTA", () => {
-    expect(discovery).not.toContain("/register/event/$slug");
-    expect(discovery).not.toContain("/t/$slug/register");
-    expect(discovery).not.toContain("td-card-register-button");
+  it("uses one conditional Register/View action and a matching whole-card hit area", () => {
+    expect(discovery).toContain('to="/register/event/$slug"');
+    expect(discovery).toContain('to="/t/$slug/register"');
+    expect(discovery).toContain('to="/event/$slug"');
+    expect(discovery).toContain('to="/t/$slug"');
+    expect(discovery).toContain("td-card-register-button");
+    expect(discovery).toContain("td-card-hitarea");
     expect(discovery).toContain("View event");
     expect(discovery).toContain("View tournament");
+    expect(discovery).toContain("item.registration_available === true");
     expect(discovery).toContain("hypeSlot");
     expect(discovery).toContain("Most hyped");
+    expect(discoveryCss).toMatch(/\.td-card-hitarea\s*\{[^}]*position:\s*absolute[^}]*inset:\s*0/s);
   });
 
   it("shares one row between heading and search/filter on desktop and stacks on mobile", () => {
@@ -43,19 +48,24 @@ describe("public discovery and detail actions", () => {
     );
   });
 
-  it("shows Register on the event page only from authoritative availability", () => {
+  it("shows Register or View event on the event page from authoritative availability", () => {
     expect(eventRoute).toContain('usePublicListingRegistration("event", slug)');
     expect(eventRoute).toContain('to="/register/event/$slug"');
     expect(eventRoute).toMatch(/registration\.data\?\.available\s*&&\s*registration\.data\.href/);
+    expect(eventRoute).toContain("View event");
+    expect(eventRoute).toContain('to="/event/$slug"');
     expect(eventRoute).toContain('listingType="event"');
   });
 
-  it("shows Register on standalone tournament pages only from authoritative availability", () => {
+  it("shows Register or View tournament on standalone tournament pages from authoritative availability", () => {
     expect(tournamentRoute).toContain('usePublicListingRegistration("tournament", slug)');
     expect(tournamentRoute).toContain('to="/t/$slug/register"');
+    expect(tournamentRoute).toMatch(/!t\.event \?/);
     expect(tournamentRoute).toMatch(
-      /!t\.event\s*&&\s*registration\.data\?\.available\s*&&\s*registration\.data\.href/,
+      /registration\.data\?\.available\s*&&\s*registration\.data\.href/,
     );
+    expect(tournamentRoute).toContain("View tournament");
+    expect(tournamentRoute).toContain('to="/t/$slug"');
     expect(tournamentRoute).toContain('listingType="tournament"');
   });
 });

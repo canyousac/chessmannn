@@ -25,6 +25,10 @@ const classicEventDetails = readFileSync(
   new URL("../../src/components/classic/EventDetailPage.tsx", import.meta.url),
   "utf8",
 );
+const eventDashboard = readFileSync(
+  new URL("../../src/routes/_authenticated/events.$id.tsx", import.meta.url),
+  "utf8",
+);
 const adminCard = readFileSync(
   new URL("../../src/components/admin/HomepageListingCard.tsx", import.meta.url),
   "utf8",
@@ -65,6 +69,16 @@ describe("event homepage listings", () => {
     expect(classicEventDetails).toMatch(/EventHomepageVisibilitySection eventId=\{id\}/);
     expect(details).toMatch(/request\(\{ data: \{ eventId \} \}\)/);
     expect(api).toMatch(/_event_id: data\.eventId/);
+  });
+
+  it("renders homepage visibility only inside the Event details tab", () => {
+    for (const source of [eventDashboard, classicEventDetails]) {
+      expect(source.match(/<EventHomepageVisibilitySection/g)).toHaveLength(1);
+      const sectionIndex = source.indexOf("<EventHomepageVisibilitySection");
+      const detailsTabIndex = source.indexOf('<TabsContent value="details"');
+      expect(detailsTabIndex).toBeGreaterThan(-1);
+      expect(sectionIndex).toBeGreaterThan(detailsTabIndex);
+    }
   });
 
   it("uses the existing event and organization relationships without fabricating tournaments", () => {
@@ -113,7 +127,8 @@ describe("event homepage listings", () => {
     expect(adminCard).toMatch(/Existing public event page/);
     expect(adminCard).toMatch(/Existing event registration/);
     expect(discovery).toMatch(/to="\/event\/\$slug"/);
-    expect(discovery).not.toMatch(/to="\/register\/event\/\$slug"/);
+    expect(discovery).toMatch(/to="\/register\/event\/\$slug"/);
+    expect(discovery).toMatch(/registration_available === true/);
     expect(discovery).toMatch(/listingKind\(tournament\) === "event"/);
   });
 });

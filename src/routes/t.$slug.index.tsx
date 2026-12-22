@@ -249,12 +249,25 @@ function PublicTournamentPage() {
               </div>
 
               <div className="tournament-public-cta no-print">
-                {!t.event && registration.data?.available && registration.data.href ? (
-                  <Button asChild size="lg" variant="default" className="event-public-go">
-                    <Link to="/t/$slug/register" params={{ slug }}>
-                      Register
-                    </Link>
-                  </Button>
+                {!t.event ? (
+                  registration.data?.available && registration.data.href ? (
+                    <Button asChild size="lg" variant="default" className="event-public-go">
+                      <Link to="/t/$slug/register" params={{ slug }}>
+                        Register
+                      </Link>
+                    </Button>
+                  ) : registration.isPending ? null : (
+                    <Button
+                      asChild
+                      size="lg"
+                      variant="default"
+                      className="event-public-go event-public-view"
+                    >
+                      <Link to="/t/$slug" params={{ slug }} search={{ tab: "results" }}>
+                        View tournament
+                      </Link>
+                    </Button>
+                  )
                 ) : null}
                 <ListingHypeButton listingType="tournament" listingId={t.id} listingName={t.name} />
               </div>
