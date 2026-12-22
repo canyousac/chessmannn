@@ -11,7 +11,8 @@ import {
   FilterToolbar,
 } from "@/components/common/filter-toolbar";
 import { VerifiedOrganiserBadge } from "@/components/registration/public/VerifiedOrganiserBadge";
-import { PublicResultsHeader } from "@/components/public/PublicResultsHeader";
+import { ChessManagerLogo } from "@/components/brand/ChessManagerLogo";
+import { PublicAppearanceMenuButton } from "@/components/public/PublicAppearanceControls";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -139,23 +140,10 @@ export function TournamentDiscoveryPage() {
 
   return (
     <div className="td-discovery public-ui min-h-screen bg-background text-foreground">
-      <PublicResultsHeader appearanceControls activePage="tournaments" />
+      <TournamentDiscoveryHeader />
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pb-16 pt-7 sm:px-6 sm:pt-9">
         <header className="td-discovery-hero">
-          <div className="td-discovery-title-row">
-            <div>
-              <h1>Discover Chess Tournaments and Events</h1>
-              <p>
-                Explore approved tournaments and multi-tournament events from ChessManager
-                organizers.
-              </p>
-            </div>
-            {results.data ? (
-              <span className="td-results-count" aria-live="polite">
-                {results.data.total} {results.data.total === 1 ? "listing" : "listings"}
-              </span>
-            ) : null}
-          </div>
+          <h1>Tournaments</h1>
         </header>
 
         <section className="td-discovery-section" aria-label="Published tournaments and events">
@@ -342,6 +330,21 @@ export function TournamentDiscoveryPage() {
   );
 }
 
+function TournamentDiscoveryHeader() {
+  return (
+    <header className="border-b border-border/70 bg-card/40">
+      <div className="mx-auto flex min-h-12 w-full max-w-6xl items-center gap-3 px-4 py-2 sm:px-6">
+        <Link to="/" aria-label="ChessManager home" className="shrink-0">
+          <ChessManagerLogo className="block h-7 w-auto" />
+        </Link>
+        <div className="ml-auto flex shrink-0 items-center">
+          <PublicAppearanceMenuButton />
+        </div>
+      </div>
+    </header>
+  );
+}
+
 function RegistrationStatusBadge({ item }: { item: HomepageTournament }) {
   const state = getRegistrationState(item);
   const open = state.key === "open";
@@ -482,16 +485,18 @@ export function EventCard({ event }: { event: HomepageTournament }) {
 
   return (
     <article className="td-tournament-card td-event-card">
-      <div className="td-card-top">
-        <ListingLiveMarker item={event} />
-        <RegistrationStatusBadge item={event} />
+      <div className="td-event-banner-frame">
+        <img
+          className="td-event-banner"
+          src={event.banner_url || "/defaults/event-banner.svg"}
+          alt={event.banner_url ? `${event.name} event banner` : ""}
+          loading="lazy"
+        />
+        <div className="td-card-overlay">
+          <ListingLiveMarker item={event} />
+          <RegistrationStatusBadge item={event} />
+        </div>
       </div>
-      <img
-        className="td-event-banner"
-        src={event.banner_url || "/defaults/event-banner.svg"}
-        alt={event.banner_url ? `${event.name} event banner` : ""}
-        loading="lazy"
-      />
       <h3>
         <Link to="/event/$slug" params={{ slug: event.slug }}>
           {event.name}

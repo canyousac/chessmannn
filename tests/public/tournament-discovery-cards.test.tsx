@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import type { ReactNode } from "react";
 
 const mocks = vi.hoisted(() => ({
@@ -40,9 +42,9 @@ vi.mock("@/services/public/homepageTournaments.functions", () => ({
   getPublicHomepageTournaments: vi.fn(),
 }));
 
-// The shared header pulls appearance controls and their server functions.
-vi.mock("@/components/public/PublicResultsHeader", () => ({
-  PublicResultsHeader: () => null,
+// The discovery header keeps the appearance button, which pulls its own server functions.
+vi.mock("@/components/public/PublicAppearanceControls", () => ({
+  PublicAppearanceMenuButton: () => null,
 }));
 
 import {
@@ -114,12 +116,20 @@ const tournament: HomepageTournament = {
 };
 
 describe("event listing card", () => {
-  it("places the registration pill above the banner and drops the type label", () => {
-    render(<EventCard event={{ ...event, banner_url: "https://example.test/banner.jpg" }} />);
+  it("floats the registration pill over the banner and drops the type label", () => {
+    const { container } = render(
+      <EventCard event={{ ...event, banner_url: "https://example.test/banner.jpg" }} />,
+    );
 
     const badge = screen.getByText("Registration open");
     const banner = screen.getByRole("img", { name: "Winter Open event banner" });
-    expect(badge.compareDocumentPosition(banner) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const frame = banner.closest(".td-event-banner-frame");
+    const overlay = badge.closest(".td-card-overlay");
+    expect(frame).not.toBeNull();
+    expect(overlay).not.toBeNull();
+    expect(frame?.contains(overlay as Node)).toBe(true);
+    expect(overlay?.contains(badge)).toBe(true);
+    expect(container.querySelector(".td-card-top")).toBeNull();
     expect(screen.queryByText("Event")).toBeNull();
     expect(screen.queryByText("EVENT")).toBeNull();
     expect(screen.queryByText("Tournament")).toBeNull();
@@ -191,6 +201,14 @@ describe("event listing card", () => {
 });
 
 describe("standalone tournament card", () => {
+  it("uses the same glass registration pill as event cards", () => {
+    render(<TournamentCard tournament={tournament} />);
+
+    const badge = screen.getByText("Registration open");
+    expect(badge.className).toContain("td-registration-badge");
+    expect(badge.getAttribute("data-registration-state")).toBe("open");
+  });
+
   it("shows dates and venue without a Field column or type label", () => {
     render(<TournamentCard tournament={tournament} />);
 
@@ -350,5 +368,53 @@ describe("discovery search and filter toolbar", () => {
     });
     expect(filterButton.textContent).toBe("");
     expect((search as HTMLInputElement).value).toBe("");
+  });
+});
+
+describe("discovery page header and heading", () => {
+  function renderPage() {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <TournamentDiscoveryPage />
+      </QueryClientProvider>,
+    );
+  }
+
+  it("keeps only the brand and a Tournaments heading without navigation or listing counts", async () => {
+    mocks.fetchTournaments.mockResolvedValue({ items: [event, tournament], total: 2 });
+    renderPage();
+
+    await screen.findByText("Winter Open");
+    expect(screen.getByRole("link", { name: "ChessManager home" }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("img", { name: "chessmanager.in" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Tournaments" })).toBeTruthy();
+    for (const name of ["Tournaments", "Features", "How it works", "Docs"]) {
+      expect(screen.queryByRole("link", { name })).toBeNull();
+    }
+    expect(screen.queryByText(/\d+ listings?/)).toBeNull();
+    expect(screen.queryByText("Discover Chess Tournaments and Events")).toBeNull();
+    expect(screen.queryByText(/multi-tournament events/i)).toBeNull();
+    expect(screen.getAllByText("Registration open")).toHaveLength(2);
+  });
+});
+
+describe("discovery card layout styles", () => {
+  const css = readFileSync(resolve(process.cwd(), "src/styles/tournament-discovery.css"), "utf8");
+
+  it("frosts the registration pill with a prefixed backdrop filter", () => {
+    expect(css).toMatch(
+      /\.td-discovery \.td-registration-badge\s*\{[^}]*-webkit-backdrop-filter:\s*blur\([^)]*\)[^}]*backdrop-filter:\s*blur\(/s,
+    );
+  });
+
+  it("removes the card padding around the banner and clips its top corners", () => {
+    expect(css).toMatch(
+      /\.td-event-banner-frame\s*\{[^}]*margin:\s*-1rem -1rem 0[^}]*border-radius:[^}]*overflow:\s*hidden/s,
+    );
+  });
+
+  it("positions the status overlay absolutely inside the banner", () => {
+    expect(css).toMatch(/\.td-card-overlay\s*\{[^}]*position:\s*absolute/s);
   });
 });
