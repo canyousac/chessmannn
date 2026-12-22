@@ -411,10 +411,12 @@ function AcademyLine({
   name,
   logo,
   verified,
+  hypeSlot,
 }: {
   name: string;
   logo: string | null | undefined;
   verified: boolean;
+  hypeSlot?: ReactNode;
 }) {
   const initials = name
     .trim()
@@ -425,27 +427,35 @@ function AcademyLine({
     .toUpperCase();
 
   return (
-    <div className="td-academy-line">
-      {logo ? (
-        <img src={logo} alt="" loading="lazy" />
-      ) : (
-        <span className="td-academy-initials" aria-hidden="true">
-          {initials || "CM"}
-        </span>
-      )}
-      <span className="td-academy-name">{name}</span>
-      <VerifiedOrganiserBadge verified={verified} className="td-academy-verified" />
+    <div className="td-academy-row">
+      <div className="td-academy-line">
+        {logo ? (
+          <img src={logo} alt="" loading="lazy" />
+        ) : (
+          <span className="td-academy-initials" aria-hidden="true">
+            {initials || "CM"}
+          </span>
+        )}
+        <span className="td-academy-name">{name}</span>
+        <VerifiedOrganiserBadge verified={verified} className="td-academy-verified" />
+      </div>
+      {hypeSlot ? <div className="td-academy-hype">{hypeSlot}</div> : null}
     </div>
   );
 }
 
-function CardActions({ action, hypeSlot }: { action: ReactNode; hypeSlot?: ReactNode }) {
+function CardActions({ action }: { action: ReactNode }) {
   return (
     <div className="td-card-actions">
-      {hypeSlot}
       <div className="td-card-view">{action}</div>
     </div>
   );
+}
+
+function academyHypeSlot(item: HomepageTournament) {
+  if (item.hype_count === null || item.hype_count === undefined) return undefined;
+  if (!listingHypeTarget(item)) return undefined;
+  return <CardHype item={item} />;
 }
 
 function listingHypeTarget(item: HomepageTournament) {
@@ -558,6 +568,7 @@ export function TournamentCard({ tournament }: { tournament: HomepageTournament 
         name={tournament.academy_name}
         logo={tournament.academy_logo}
         verified={tournament.academy_verified === true}
+        hypeSlot={academyHypeSlot(tournament)}
       />
       <DetailInfoStrip
         variant="card"
@@ -569,10 +580,7 @@ export function TournamentCard({ tournament }: { tournament: HomepageTournament 
         venue={tournament.venue}
         location={tournament.city || null}
       />
-      <CardActions
-        hypeSlot={<CardHype item={tournament} />}
-        action={<CardActionLink item={tournament} variant="cta" />}
-      />
+      <CardActions action={<CardActionLink item={tournament} variant="cta" />} />
     </article>
   );
 }
@@ -603,6 +611,7 @@ export function EventCard({ event }: { event: HomepageTournament }) {
         name={event.academy_name}
         logo={event.academy_logo}
         verified={event.academy_verified === true}
+        hypeSlot={academyHypeSlot(event)}
       />
       <DetailInfoStrip
         variant="card"
@@ -657,10 +666,7 @@ export function EventCard({ event }: { event: HomepageTournament }) {
           ) : null}
         </div>
       ) : null}
-      <CardActions
-        hypeSlot={<CardHype item={event} />}
-        action={<CardActionLink item={event} variant="cta" />}
-      />
+      <CardActions action={<CardActionLink item={event} variant="cta" />} />
     </article>
   );
 }

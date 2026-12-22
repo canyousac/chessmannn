@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import {
   Outlet,
   RouterProvider,
@@ -18,11 +20,14 @@ afterEach(() => {
   __resetThemeStoreForTests();
 });
 
-function renderHeader(activePage?: "tournaments" | "landing") {
+function renderHeader(
+  activePage?: "tournaments" | "landing",
+  options: { showMarketingNav?: boolean } = {},
+) {
   const root = createRootRoute({
     component: () => (
       <>
-        <PublicResultsHeader activePage={activePage} />
+        <PublicResultsHeader activePage={activePage} showMarketingNav={options.showMarketingNav} />
         <Outlet />
       </>
     ),
@@ -80,5 +85,36 @@ describe("public header navigation", () => {
       "#features",
     );
     expect(screen.getByRole("link", { name: "How it works" }).getAttribute("href")).toBe("#how");
+  });
+
+  it("drops marketing links from the registration header while keeping brand and Tournaments", async () => {
+    renderHeader("tournaments", { showMarketingNav: false });
+
+    expect((await screen.findByRole("link", { name: "Tournaments" })).getAttribute("href")).toBe(
+      "/tournaments",
+    );
+    expect(screen.getByRole("link", { name: "ChessManager home" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Features" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "How it works" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Docs" })).toBeNull();
+  });
+
+  it("uses the registration-only header on event and standalone tournament registration shells", () => {
+    const shell = readFileSync(
+      resolve(process.cwd(), "src/components/registration/public/RegistrationReferenceShell.tsx"),
+      "utf8",
+    );
+    const status = readFileSync(
+      resolve(process.cwd(), "src/components/registration/public/status/StatusConfirmation.tsx"),
+      "utf8",
+    );
+    expect(shell).toContain("<PublicResultsHeader appearanceControls showMarketingNav={false} />");
+    expect(status).toContain("<PublicResultsHeader appearanceControls showMarketingNav={false} />");
+    // The shared brand header still renders the ChessManager logo.
+    const header = readFileSync(
+      resolve(process.cwd(), "src/components/public/PublicResultsHeader.tsx"),
+      "utf8",
+    );
+    expect(header).toContain("<ChessManagerLogo");
   });
 });
