@@ -1,17 +1,18 @@
 // Join the Hype — public listing engagement.
 //
 // Counts are read through the `listing_hype_states` SECURITY DEFINER RPC so
-// anonymous visitors never read another user's hype rows. Writes require a
-// verified Supabase session (`requireSupabaseAuth`), are validated against
-// public listing eligibility inside the SQL RPC, and are rate-limited in both
-// the server process and the database.
+// visitors never read another visitor's hype rows. Signed-in writes keep using
+// the authenticated RPCs. Anonymous visitors use `addGuestListingHype`, which
+// identifies the visitor through a server-set HttpOnly cookie, hashes the
+// cookie token, and calls a service-role-only RPC with its own duplicate and
+// rate-limit checks. The service-role key never leaves the server.
 
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SlidingWindowRateLimiter } from "@/lib/registration/rate-limit";
-import { viewerClient } from "./viewerClient.server";
+import { viewerClient, requestAuthToken } from "./viewerClient.server";
 
 export type ListingType = "event" | "tournament";
 
@@ -31,6 +32,13 @@ export interface ListingHypeStatesResult {
 export interface HypeToggleResult {
   hype_count: number;
   viewer_hyped: boolean;
+}
+
+export interface GuestHypeResult {
+  hype_count: number;
+  viewer_hyped: boolean;
+  /** True when this visitor already hyped the listing earlier. */
+  already_hyped: boolean;
 }
 
 const listingTypeSchema = z.enum(["event", "tournament"]);
@@ -54,6 +62,8 @@ function isMissingRpc(error: { code?: string | null } | null | undefined): boole
 
 /** Per-worker first line of defence; the SQL RPC enforces its own burst cap. */
 const hypeWriteLimiter = new SlidingWindowRateLimiter({ limit: 20, windowMs: 60_000 });
+const guestVisitorLimiter = new SlidingWindowRateLimiter({ limit: 30, windowMs: 60_000 });
+const guestIpLimiter = new SlidingWindowRateLimiter({ limit: 60, windowMs: 60_000 });
 
 function toggleFailure(error: { code?: string | null; message?: string | null }): Error {
   if (isMissingRpc(error))
@@ -77,6 +87,21 @@ function normalizeToggleRow(rows: unknown, viewerHyped: boolean): HypeToggleResu
   };
 }
 
+async function guestViewerFlags(input: {
+  listingType: ListingType;
+  listingIds: string[];
+}): Promise<Set<string>> {
+  if (requestAuthToken()) return new Set();
+  const { existingGuestVisitorKey, loadGuestHypeViewerFlags } = await import("./guestHype.server");
+  const visitorKey = existingGuestVisitorKey();
+  if (!visitorKey) return new Set();
+  return loadGuestHypeViewerFlags({
+    visitorKey,
+    eventIds: input.listingType === "event" ? input.listingIds : [],
+    tournamentIds: input.listingType === "tournament" ? input.listingIds : [],
+  });
+}
+
 /** Batch aggregate counts + the caller's own hype state for visible listings. */
 export const getListingHypeStates = createServerFn({ method: "GET" })
   .inputValidator((data: unknown) => statesInputSchema.parse(data))
@@ -89,12 +114,20 @@ export const getListingHypeStates = createServerFn({ method: "GET" })
       if (isMissingRpc(error)) return { available: false, states: [] };
       throw new Error("Could not load hype counts. Please try again.");
     }
-    const states = ((rows ?? []) as Array<Record<string, unknown>>).map((row) => ({
-      listing_id: String(row.listing_id),
-      hype_count: Number(row.hype_count ?? 0),
-      viewer_hyped: row.viewer_hyped === true,
-      eligible: row.eligible === true,
-    }));
+    const guestFlags = await guestViewerFlags({
+      listingType: data.listing_type,
+      listingIds: data.listing_ids,
+    }).catch(() => new Set<string>());
+    const states = ((rows ?? []) as Array<Record<string, unknown>>).map((row) => {
+      const listingId = String(row.listing_id);
+      return {
+        listing_id: listingId,
+        hype_count: Number(row.hype_count ?? 0),
+        viewer_hyped:
+          row.viewer_hyped === true || guestFlags.has(`${data.listing_type}:${listingId}`),
+        eligible: row.eligible === true,
+      };
+    });
     return { available: true, states };
   });
 
@@ -128,4 +161,29 @@ export const removeListingHype = createServerFn({ method: "POST" })
     });
     if (error) throw toggleFailure(error);
     return normalizeToggleRow(rows, false);
+  });
+
+/**
+ * Adds one hype for an anonymous visitor. The visitor is identified by a
+ * server-issued HttpOnly cookie, so the record persists across reloads without
+ * an account. Duplicate hypes are idempotent and reported as `already_hyped`.
+ */
+export const addGuestListingHype = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => toggleInputSchema.parse(data))
+  .handler(async ({ data }): Promise<GuestHypeResult> => {
+    const { resolveGuestVisitorKey, requestIpKey, recordGuestListingHype } =
+      await import("./guestHype.server");
+    const visitorKey = resolveGuestVisitorKey();
+    const ipKey = requestIpKey();
+    const visitorAllowed = guestVisitorLimiter.check(visitorKey).allowed;
+    const ipAllowed = ipKey === null || guestIpLimiter.check(ipKey).allowed;
+    if (!visitorAllowed || !ipAllowed) {
+      throw new Error("You're hyping a bit too fast. Try again in a minute.");
+    }
+    return recordGuestListingHype({
+      listingType: data.listing_type,
+      listingId: data.listing_id,
+      visitorKey,
+      ipKey,
+    });
   });

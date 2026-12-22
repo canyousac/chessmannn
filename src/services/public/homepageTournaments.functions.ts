@@ -3,7 +3,7 @@ import { z } from "zod";
 import { anonClient } from "@/services/events/loadPublicEvent.server";
 import { listingKind } from "@/lib/public/discovery-state";
 import { resolvePublicListingRegistration } from "@/services/registration/publicListingRegistration.server";
-import { viewerClient } from "./viewerClient.server";
+import { requestAuthToken, viewerClient } from "./viewerClient.server";
 
 export type HomepageTournamentStatus = "all" | "live" | "upcoming";
 export type HomepageTournamentSort = "default" | "hyped";
@@ -318,13 +318,47 @@ export const getPublicHomepageTournaments = createServerFn({ method: "GET" })
     const registration = await resolveDiscoveryRegistration(items).catch(
       () => new Map<string, boolean>(),
     );
+
+    let guestHyped: Set<string> = new Set();
+    if (!requestAuthToken()) {
+      const { existingGuestVisitorKey, loadGuestHypeViewerFlags } =
+        await import("./guestHype.server");
+      const visitorKey = existingGuestVisitorKey();
+      if (visitorKey) {
+        const eventIds = Array.from(
+          new Set(
+            items
+              .map((item) => (item.target_type === "event" ? item.event_id : null))
+              .filter((id): id is string => Boolean(id)),
+          ),
+        );
+        const tournamentIds = Array.from(
+          new Set(
+            items
+              .map((item) => (item.target_type === "event" ? null : item.tournament_id))
+              .filter((id): id is string => Boolean(id)),
+          ),
+        );
+        guestHyped = await loadGuestHypeViewerFlags({
+          visitorKey,
+          eventIds,
+          tournamentIds,
+        }).catch(() => new Set<string>());
+      }
+    }
+
     return {
-      items: items.map((item) => ({
-        ...item,
-        academy_verified: verification.get(item.submission_id) === true,
-        registration_available:
-          item.registration_available && registration.get(item.submission_id) === true,
-      })),
+      items: items.map((item) => {
+        const identity = listingIdentity(item);
+        return {
+          ...item,
+          academy_verified: verification.get(item.submission_id) === true,
+          registration_available:
+            item.registration_available && registration.get(item.submission_id) === true,
+          viewer_hyped:
+            item.viewer_hyped === true || (identity !== null && guestHyped.has(identity)),
+        };
+      }),
       total: Number(result[0]?.total_count ?? 0),
     };
   });

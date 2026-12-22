@@ -11,11 +11,14 @@ export function PublicResultsHeader({
   activePage,
   actions,
   className,
+  showMarketingNav = true,
 }: {
   appearanceControls?: boolean;
   activePage?: "tournaments" | "landing";
   actions?: ReactNode;
   className?: string;
+  /** Registration surfaces keep the brand and Tournaments link only. */
+  showMarketingNav?: boolean;
 }) {
   const navClass =
     "rounded-full px-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -43,15 +46,19 @@ export function PublicResultsHeader({
           >
             Tournaments
           </Link>
-          <a className={navClass} href={sectionHref("features")}>
-            Features
-          </a>
-          <a className={navClass} href={sectionHref("how")}>
-            How it works
-          </a>
-          <Link className={navClass} to="/support" search={{ page: "help" }}>
-            Docs
-          </Link>
+          {showMarketingNav ? (
+            <>
+              <a className={navClass} href={sectionHref("features")}>
+                Features
+              </a>
+              <a className={navClass} href={sectionHref("how")}>
+                How it works
+              </a>
+              <Link className={navClass} to="/support" search={{ page: "help" }}>
+                Docs
+              </Link>
+            </>
+          ) : null}
         </nav>
         <div className="ml-auto flex shrink-0 items-center">
           {actions ??

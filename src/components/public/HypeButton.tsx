@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
@@ -8,6 +7,7 @@ import { HypeFlameIcon } from "@/components/icons/HypeFlameIcon";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import {
+  addGuestListingHype,
   addListingHype,
   getListingHypeStates,
   removeListingHype,
@@ -15,9 +15,9 @@ import {
   type ListingType,
 } from "@/services/public/listingHypes.functions";
 
-function loginRedirectPath() {
-  if (typeof window === "undefined") return "/tournaments";
-  return `${window.location.pathname}${window.location.search}`;
+function isUnauthorizedError(error: unknown) {
+  const message = error instanceof Error ? error.message : "";
+  return /unauthori[sz]ed|sign in/i.test(message);
 }
 
 export interface HypeButtonProps {
@@ -34,9 +34,9 @@ export interface HypeButtonProps {
 
 /**
  * Join the Hype pill. State only changes after the server confirms the write,
- * so failed requests never leave an optimistic count behind. Guests are sent
- * to the existing login flow and return to the same page; nothing is hyped
- * automatically on login.
+ * so failed requests never leave an optimistic count behind. Signed-in visitors
+ * keep the toggle; anonymous visitors hype through the server-side guest flow
+ * (cookie-backed, no account) and cannot remove their hype from the button.
  */
 export function HypeButton({
   listingType,
@@ -52,14 +52,33 @@ export function HypeButton({
   const [isHyped, setIsHyped] = useState(hyped);
   const [hypeCount, setHypeCount] = useState(count);
   const [pending, setPending] = useState(false);
-  const navigate = useNavigate();
   const addHype = useServerFn(addListingHype);
   const removeHype = useServerFn(removeListingHype);
+  const addGuestHype = useServerFn(addGuestListingHype);
 
   useEffect(() => {
     setIsHyped(hyped);
     setHypeCount(count);
   }, [hyped, count, listingType, listingId]);
+
+  function applyResult(next: { count: number; hyped: boolean }) {
+    setIsHyped(next.hyped);
+    setHypeCount(next.count);
+    onStateChange?.(next);
+  }
+
+  async function submitGuestHype() {
+    const result = await addGuestHype({
+      data: { listing_type: listingType, listing_id: listingId },
+    });
+    const nextCount = Number.isFinite(result.hype_count) ? result.hype_count : hypeCount;
+    applyResult({ count: nextCount, hyped: true });
+    if (result.already_hyped) {
+      toast.message(`You've already hyped ${listingName}`);
+    } else {
+      toast.success(`You hyped ${listingName}`);
+    }
+  }
 
   async function handleClick() {
     if (pending || !eligible) return;
@@ -71,27 +90,33 @@ export function HypeButton({
     } catch {
       hasSession = false;
     }
-    if (!hasSession) {
-      void navigate({ to: "/auth", search: { redirect: loginRedirectPath() } });
-      return;
-    }
 
     setPending(true);
     try {
-      const result = isHyped
-        ? await removeHype({ data: { listing_type: listingType, listing_id: listingId } })
-        : await addHype({ data: { listing_type: listingType, listing_id: listingId } });
-      const nextCount = Number.isFinite(result.hype_count) ? result.hype_count : hypeCount;
-      setIsHyped(result.viewer_hyped);
-      setHypeCount(nextCount);
-      onStateChange?.({ count: nextCount, hyped: result.viewer_hyped });
+      if (!hasSession) {
+        await submitGuestHype();
+        return;
+      }
+
+      try {
+        const result = isHyped
+          ? await removeHype({ data: { listing_type: listingType, listing_id: listingId } })
+          : await addHype({ data: { listing_type: listingType, listing_id: listingId } });
+        const nextCount = Number.isFinite(result.hype_count) ? result.hype_count : hypeCount;
+        applyResult({ count: nextCount, hyped: result.viewer_hyped });
+        if (result.viewer_hyped) toast.success(`You hyped ${listingName}`);
+      } catch (error) {
+        // A stale session must not block a visitor from hyping; fall back to
+        // the anonymous server path instead of sending them to a login page.
+        if (isUnauthorizedError(error)) {
+          await submitGuestHype();
+          return;
+        }
+        throw error;
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : "";
-      if (/unauthori[sz]ed|sign in/i.test(message)) {
-        void navigate({ to: "/auth", search: { redirect: loginRedirectPath() } });
-      } else {
-        toast.error(message || "Could not update hype. Please try again.");
-      }
+      toast.error(message || "Could not update hype. Please try again.");
     } finally {
       setPending(false);
     }

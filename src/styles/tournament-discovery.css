@@ -284,6 +284,32 @@
   font-size: 0.82rem;
 }
 
+/* Academy identity stays on the left; the Hype pill is right-aligned in the
+   same row and wraps onto its own right-aligned line only when space is tight. */
+.td-academy-row {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.td-academy-row .td-academy-line {
+  flex: 1 1 8rem;
+  min-width: 0;
+  gap: 0.375rem;
+}
+
+.td-academy-hype {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.td-academy-hype .hype-pill {
+  flex: none;
+}
+
 .td-academy-name {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -417,10 +443,8 @@
 
 .td-card-actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
+  justify-content: center;
   margin-top: auto;
   padding-top: 0.15rem;
 }
@@ -428,16 +452,19 @@
 .td-card-view {
   position: relative;
   z-index: 2;
+  width: 75%;
+  max-width: 22rem;
   min-width: 0;
-  margin-left: auto;
 }
 
 .td-card-view-link {
   display: inline-flex;
-  min-height: 2.5rem;
+  width: 100%;
+  min-height: 2.75rem;
   align-items: center;
+  justify-content: center;
   gap: 0.4rem;
-  padding: 0 1rem;
+  padding: 0 1.25rem;
   border-radius: 999px;
   background: var(--primary);
   color: var(--primary-foreground);

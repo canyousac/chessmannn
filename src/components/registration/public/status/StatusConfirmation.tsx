@@ -204,7 +204,7 @@ export function StatusConfirmation({
   return (
     <div className="status-confirmation">
       <div className="sc-shell">
-        <PublicResultsHeader appearanceControls />
+        <PublicResultsHeader appearanceControls showMarketingNav={false} />
         <main className="sc-main">
           {banner ? <div className="no-print">{banner}</div> : null}
           <p className="sc-eyebrow">Your registration for {registrationName} is confirmed</p>

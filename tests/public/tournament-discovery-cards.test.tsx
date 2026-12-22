@@ -9,11 +9,12 @@ import type { ReactNode } from "react";
 const mocks = vi.hoisted(() => ({
   fetchTournaments: vi.fn(),
   navigate: vi.fn(),
+  addGuestHype: vi.fn(),
   session: null as null | { user: { id: string } },
 }));
 
 vi.mock("@tanstack/react-start", () => ({
-  useServerFn: () => mocks.fetchTournaments,
+  useServerFn: (fn: unknown) => fn,
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -59,12 +60,17 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 
 vi.mock("@/services/public/homepageTournaments.functions", () => ({
-  getPublicHomepageTournaments: vi.fn(),
+  getPublicHomepageTournaments: (...args: unknown[]) => mocks.fetchTournaments(...args),
+}));
+
+vi.mock("sonner", () => ({
+  toast: { success: vi.fn(), message: vi.fn(), error: vi.fn() },
 }));
 
 vi.mock("@/services/public/listingHypes.functions", () => ({
   addListingHype: vi.fn(),
   removeListingHype: vi.fn(),
+  addGuestListingHype: (...args: unknown[]) => mocks.addGuestHype(...args),
   getListingHypeStates: vi.fn(),
 }));
 
@@ -223,6 +229,42 @@ describe("event listing card", () => {
     expect(hype.getAttribute("aria-pressed")).toBe("false");
     expect(hype.textContent).toContain("Join the Hype");
     expect(hype.textContent).toContain("· 128");
+  });
+
+  it("places the Hype pill on the right of the academy row, not in the action area", () => {
+    const { container } = render(<EventCard event={event} />);
+    const hype = screen.getByRole("button", { name: /Join the Hype/ });
+    const academyRow = container.querySelector(".td-academy-row");
+    const academyLine = container.querySelector(".td-academy-line");
+    const hypeSlot = container.querySelector(".td-academy-hype");
+
+    expect(academyRow).not.toBeNull();
+    expect(academyLine?.textContent).toContain("Chess Academy");
+    expect(academyLine?.textContent).toContain("Verified organiser");
+    expect(hypeSlot?.contains(hype)).toBe(true);
+    expect(academyRow?.contains(hype)).toBe(true);
+    expect(container.querySelector(".td-card-actions")?.contains(hype)).toBe(false);
+    expect(container.querySelectorAll(".hype-pill")).toHaveLength(1);
+    expect(
+      academyLine?.compareDocumentPosition(hype) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("records one anonymous hype from a card and updates its count immediately", async () => {
+    mocks.addGuestHype.mockResolvedValue({
+      hype_count: 129,
+      viewer_hyped: true,
+      already_hyped: false,
+    });
+    render(<EventCard event={event} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Join the Hype/ }));
+
+    await waitFor(() => expect(screen.getByRole("button", { name: /Hyped/ })).toBeTruthy());
+    expect(mocks.addGuestHype).toHaveBeenCalledWith({
+      data: { listing_type: "event", listing_id: "event-1" },
+    });
+    expect(screen.getByRole("button", { name: /Hyped/ }).textContent).toContain("· 129");
   });
 
   it("shows View event only when registration is closed or unavailable", () => {
@@ -519,5 +561,20 @@ describe("discovery card layout styles", () => {
 
   it("positions the status overlay absolutely inside the banner", () => {
     expect(css).toMatch(/\.td-card-overlay\s*\{[^}]*position:\s*absolute/s);
+  });
+
+  it("keeps the academy identity on the left and the Hype pill right-aligned in the same row", () => {
+    expect(css).toMatch(
+      /\.td-academy-row\s*\{[^}]*display:\s*flex[^}]*justify-content:\s*space-between/s,
+    );
+    expect(css).toMatch(/\.td-academy-hype\s*\{[^}]*margin-left:\s*auto/s);
+    expect(css).toMatch(/\.td-academy-row\s+\.td-academy-line\s*\{[^}]*min-width:\s*0/s);
+  });
+
+  it("centers the card action and sizes the Register button to roughly 75% of the card width", () => {
+    expect(css).toMatch(/\.td-card-actions\s*\{[^}]*justify-content:\s*center/s);
+    expect(css).toMatch(/\.td-card-view\s*\{[^}]*width:\s*75%[^}]*max-width:\s*22rem/s);
+    expect(css).toMatch(/\.td-card-view-link\s*\{[^}]*width:\s*100%[^}]*min-height:\s*2\.75rem/s);
+    expect(css).toMatch(/\.td-card-view-link\s*\{[^}]*justify-content:\s*center/s);
   });
 });

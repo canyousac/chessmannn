@@ -5,7 +5,7 @@ export function RegistrationReferenceShell({ children }: { children: ReactNode }
   return (
     <div className="registration-reference">
       <div className="shell">
-        <PublicResultsHeader appearanceControls />
+        <PublicResultsHeader appearanceControls showMarketingNav={false} />
         {children}
       </div>
     </div>
