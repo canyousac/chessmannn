@@ -82,54 +82,14 @@
   }
 }
 
-/* nav */
-.lp nav {
+/* Shared public navigation on the marketing route. */
+.lp .lp-shared-nav {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(10, 10, 12, 0.85);
+  border-color: var(--border);
+  background: rgba(10, 10, 12, 0.9);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border);
-}
-.lp nav .wrap {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 64px;
-}
-.lp .logo {
-  display: flex;
-  align-items: center;
-  font-weight: 700;
-  font-size: 16px;
-  letter-spacing: 0.2px;
-}
-.lp nav .logo {
-  min-width: 0;
-  overflow: visible;
-}
-.lp nav .logo .logo-lockup {
-  display: block;
-  height: 28px;
-  width: auto;
-  max-width: none;
-  flex-shrink: 0;
-  overflow: visible;
-}
-.lp .logo .logo-img {
-  height: 24px;
-  width: auto;
-  display: block;
-}
-.lp .navlinks {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  font-size: 14px;
-  color: var(--text-dim);
-}
-.lp .navlinks a:hover {
-  color: var(--text);
 }
 .lp .navcta {
   display: flex;
@@ -142,11 +102,6 @@
   font-size: clamp(12px, 3.4vw, 14px);
   line-height: 1.4;
   white-space: nowrap;
-}
-@media (max-width: 800px) {
-  .lp .navlinks {
-    display: none;
-  }
 }
 
 /* hero */

@@ -6,13 +6,18 @@ export type HomepageTournamentStatus = "all" | "live" | "upcoming";
 
 export interface HomepageTournament {
   submission_id: string;
-  tournament_id: string;
+  target_type?: "tournament" | "event";
+  tournament_id: string | null;
+  event_id?: string | null;
   name: string;
   slug: string;
-  pairing_system: string;
-  num_rounds: number;
+  pairing_system: string | null;
+  num_rounds: number | null;
   tournament_status: string;
-  start_date: string;
+  section_count?: number;
+  sections?: { name: string; category: string | null }[];
+  banner_url?: string | null;
+  start_date: string | null;
   end_date: string | null;
   venue: string | null;
   city: string | null;
@@ -45,7 +50,7 @@ const homepageInputSchema = z
 export const getPublicHomepageTournaments = createServerFn({ method: "GET" })
   .inputValidator((data: unknown) => homepageInputSchema.parse(data))
   .handler(async ({ data }): Promise<HomepageTournamentPage> => {
-    const { data: rows, error } = await anonClient().rpc("public_tournament_homepage", {
+    const params = {
       _search: data.search || null,
       _location: data.location || null,
       _status: data.status,
@@ -54,7 +59,12 @@ export const getPublicHomepageTournaments = createServerFn({ method: "GET" })
       _date_to: data.dateTo,
       _limit: data.limit,
       _offset: data.offset,
-    });
+    };
+    const client = anonClient();
+    let { data: rows, error } = await client.rpc("public_homepage_discovery", params);
+    if (error && ["PGRST202", "42883"].includes(error.code ?? "")) {
+      ({ data: rows, error } = await client.rpc("public_tournament_homepage", params));
+    }
     if (error) throw new Error("Tournament discovery is temporarily unavailable.");
     const result = (rows ?? []) as (HomepageTournament & { total_count: number | string })[];
     return {

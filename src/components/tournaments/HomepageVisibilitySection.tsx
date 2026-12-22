@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { toastError } from "@/lib/errors/toast";
+import { homepageListingErrorMessage } from "@/services/academy/homepageListing-errors";
 import {
   getAcademyHomepageSubmission,
   requestHomepageListing,
@@ -58,7 +59,7 @@ export function HomepageVisibilitySection({ tournamentId }: { tournamentId: stri
       await refresh();
     },
     onError: (cause) => {
-      setError(cause instanceof Error ? cause.message : "Could not submit this tournament.");
+      setError(homepageListingErrorMessage(cause, "Could not submit this tournament."));
       toastError(cause, "Could not submit this tournament");
     },
   });
@@ -70,7 +71,7 @@ export function HomepageVisibilitySection({ tournamentId }: { tournamentId: stri
       await refresh();
     },
     onError: (cause) => {
-      setError(cause instanceof Error ? cause.message : "Could not resubmit this tournament.");
+      setError(homepageListingErrorMessage(cause, "Could not resubmit this tournament."));
       toastError(cause, "Could not resubmit this tournament");
     },
   });
@@ -82,7 +83,7 @@ export function HomepageVisibilitySection({ tournamentId }: { tournamentId: stri
       await refresh();
     },
     onError: (cause) => {
-      setError(cause instanceof Error ? cause.message : "Could not withdraw this request.");
+      setError(homepageListingErrorMessage(cause, "Could not withdraw this request."));
       toastError(cause, "Could not withdraw this request");
     },
   });
@@ -139,8 +140,10 @@ export function HomepageVisibilitySection({ tournamentId }: { tournamentId: stri
         </p>
       ) : submission.isError ? (
         <p className="mt-4 text-sm text-destructive" role="alert">
-          Homepage visibility status is unavailable. The database migration may not yet be
-          installed.
+          {homepageListingErrorMessage(
+            submission.error,
+            "Homepage visibility status could not be loaded.",
+          )}
         </p>
       ) : current ? (
         <div className="mt-4 flex flex-col gap-4">

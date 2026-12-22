@@ -4,15 +4,17 @@ import { TournamentDiscoveryPage } from "@/components/public/TournamentDiscovery
 export const Route = createFileRoute("/tournaments")({
   head: () => ({
     meta: [
-      { title: "Discover Chess Tournaments — ChessManager" },
+      { title: "Discover Chess Tournaments and Events — ChessManager" },
       {
         name: "description",
-        content: "Find live and upcoming chess tournaments hosted by ChessManager academies.",
+        content:
+          "Find approved chess tournaments and multi-tournament events hosted by ChessManager academies.",
       },
-      { property: "og:title", content: "Discover Chess Tournaments — ChessManager" },
+      { property: "og:title", content: "Discover Chess Tournaments and Events — ChessManager" },
       {
         property: "og:description",
-        content: "Find live and upcoming chess tournaments hosted by ChessManager academies.",
+        content:
+          "Find approved chess tournaments and multi-tournament events hosted by ChessManager academies.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

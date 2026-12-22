@@ -18,7 +18,7 @@ import {
 } from "@/services/public/homepageTournaments.functions";
 import "@/styles/tournament-discovery.css";
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 40;
 const FORMATS = [
   { value: "dutch_swiss", label: "Swiss" },
   { value: "round_robin", label: "Round robin" },
@@ -48,17 +48,8 @@ export function TournamentDiscoveryPage() {
   const [draft, setDraft] = useState(EMPTY_FILTERS);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [page, setPage] = useState(0);
+  const [kind, setKind] = useState<"all" | "event" | "tournament">("all");
 
-  const live = useQuery({
-    queryKey: ["public-homepage-tournaments", "live"],
-    queryFn: () => fetchTournaments({ data: { status: "live", limit: 4, offset: 0 } }),
-    staleTime: 60_000,
-  });
-  const upcoming = useQuery({
-    queryKey: ["public-homepage-tournaments", "upcoming"],
-    queryFn: () => fetchTournaments({ data: { status: "upcoming", limit: 4, offset: 0 } }),
-    staleTime: 60_000,
-  });
   const results = useQuery({
     queryKey: ["public-homepage-tournaments", "all", filters, page],
     queryFn: () =>
@@ -81,75 +72,41 @@ export function TournamentDiscoveryPage() {
   function clearFilters() {
     setDraft(EMPTY_FILTERS);
     setFilters(EMPTY_FILTERS);
+    setKind("all");
     setPage(0);
   }
 
   const totalPages = Math.ceil((results.data?.total ?? 0) / PAGE_SIZE);
+  const visibleItems = (results.data?.items ?? []).filter(
+    (item) => kind === "all" || item.target_type === kind,
+  );
 
   return (
     <div className="td-discovery public-ui min-h-screen bg-background text-foreground">
-      <PublicResultsHeader />
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
+      <PublicResultsHeader appearanceControls activePage="tournaments" />
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pb-16 pt-7 sm:px-6 sm:pt-9">
         <header className="td-discovery-hero">
-          <div className="td-discovery-kicker">ChessManager academies</div>
           <div className="td-discovery-title-row">
             <div>
-              <h1>Discover Chess Tournaments</h1>
-              <p>Find upcoming and live tournaments hosted by ChessManager academies.</p>
+              <h1>Discover Chess Tournaments and Events</h1>
+              <p>
+                Explore approved tournaments and multi-tournament events from ChessManager
+                organizers.
+              </p>
             </div>
+            {results.data ? (
+              <span className="td-results-count" aria-live="polite">
+                {results.data.total} listings
+              </span>
+            ) : null}
           </div>
         </header>
 
-        <section className="td-discovery-section" aria-labelledby="live-title">
-          <div className="td-section-heading">
-            <div>
-              <p className="td-section-eyebrow">On the board now</p>
-              <h2 id="live-title">Live tournaments</h2>
-            </div>
-            <span className="td-live-key">
-              <span aria-hidden="true" /> LIVE NOW
-            </span>
-          </div>
-          <TournamentStrip
-            items={live.data?.items ?? []}
-            isLoading={live.isPending}
-            isError={live.isError}
-            emptyTitle="No live tournaments right now"
-            emptyDescription="Check back soon, or browse upcoming events below."
-          />
-        </section>
-
-        <section className="td-discovery-section" aria-labelledby="upcoming-title">
-          <div className="td-section-heading">
-            <div>
-              <p className="td-section-eyebrow">Plan your next game</p>
-              <h2 id="upcoming-title">Upcoming tournaments</h2>
-            </div>
-          </div>
-          <TournamentStrip
-            items={upcoming.data?.items ?? []}
-            isLoading={upcoming.isPending}
-            isError={upcoming.isError}
-            emptyTitle="No upcoming tournaments listed"
-            emptyDescription="Academies publish approved tournaments here as dates are announced."
-          />
-        </section>
-
-        <section className="td-discovery-section" aria-labelledby="all-title">
-          <div className="td-section-heading">
-            <div>
-              <p className="td-section-eyebrow">Find the right field</p>
-              <h2 id="all-title">View all tournaments</h2>
-            </div>
-            {results.data ? (
-              <span className="td-results-count">{results.data.total} listed</span>
-            ) : null}
-          </div>
-
+        <section className="td-discovery-section" aria-label="Published tournaments and events">
           <form className="td-filter-panel" onSubmit={applyFilters}>
             <div className="td-filter-grid">
               <label className="td-filter-field td-filter-search">
-                <span>Tournament name</span>
+                <span>Tournament, event or organizer</span>
                 <span className="td-input-wrap">
                   <Search size={17} aria-hidden="true" />
                   <input
@@ -157,24 +114,24 @@ export function TournamentDiscoveryPage() {
                     onChange={(event) =>
                       setDraft((current) => ({ ...current, search: event.target.value }))
                     }
-                    placeholder="Search tournaments"
+                    placeholder="Search tournaments, events or organizers"
                     maxLength={120}
                   />
                 </span>
               </label>
               <label className="td-filter-field">
-                <span>Location</span>
-                <span className="td-input-wrap">
-                  <MapPin size={16} aria-hidden="true" />
-                  <input
-                    value={draft.location}
-                    onChange={(event) =>
-                      setDraft((current) => ({ ...current, location: event.target.value }))
-                    }
-                    placeholder="City or venue"
-                    maxLength={120}
-                  />
-                </span>
+                <span>Type</span>
+                <select
+                  value={kind}
+                  onChange={(event) => {
+                    setKind(event.target.value as "all" | "event" | "tournament");
+                    setPage(0);
+                  }}
+                >
+                  <option value="all">Events and tournaments</option>
+                  <option value="event">Events</option>
+                  <option value="tournament">Standalone tournaments</option>
+                </select>
               </label>
               <label className="td-filter-field">
                 <span>Status</span>
@@ -187,51 +144,70 @@ export function TournamentDiscoveryPage() {
                     }))
                   }
                 >
-                  <option value="all">Live and upcoming</option>
-                  <option value="live">Live now</option>
+                  <option value="all">All statuses</option>
+                  <option value="live">Live</option>
                   <option value="upcoming">Upcoming</option>
                 </select>
               </label>
-              <label className="td-filter-field">
-                <span>Format</span>
-                <select
-                  value={draft.format}
-                  onChange={(event) =>
-                    setDraft((current) => ({ ...current, format: event.target.value }))
-                  }
-                >
-                  <option value="">All formats</option>
-                  {FORMATS.map((format) => (
-                    <option key={format.value} value={format.value}>
-                      {format.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="td-filter-field">
-                <span>From</span>
-                <input
-                  type="date"
-                  value={draft.dateFrom ?? ""}
-                  onChange={(event) =>
-                    setDraft((current) => ({ ...current, dateFrom: event.target.value || null }))
-                  }
-                />
-              </label>
-              <label className="td-filter-field">
-                <span>To</span>
-                <input
-                  type="date"
-                  value={draft.dateTo ?? ""}
-                  onChange={(event) =>
-                    setDraft((current) => ({ ...current, dateTo: event.target.value || null }))
-                  }
-                />
-              </label>
             </div>
+            <details className="td-advanced-filters">
+              <summary>Location, format and dates</summary>
+              <div className="td-filter-grid">
+                <label className="td-filter-field">
+                  <span>Location</span>
+                  <span className="td-input-wrap">
+                    <MapPin size={16} aria-hidden="true" />
+                    <input
+                      value={draft.location}
+                      onChange={(event) =>
+                        setDraft((current) => ({ ...current, location: event.target.value }))
+                      }
+                      placeholder="City or venue"
+                      maxLength={120}
+                    />
+                  </span>
+                </label>
+                <label className="td-filter-field">
+                  <span>Format</span>
+                  <select
+                    value={draft.format}
+                    onChange={(event) =>
+                      setDraft((current) => ({ ...current, format: event.target.value }))
+                    }
+                  >
+                    <option value="">All formats</option>
+                    {FORMATS.map((format) => (
+                      <option key={format.value} value={format.value}>
+                        {format.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="td-filter-field">
+                  <span>From</span>
+                  <input
+                    type="date"
+                    value={draft.dateFrom ?? ""}
+                    onChange={(event) =>
+                      setDraft((current) => ({ ...current, dateFrom: event.target.value || null }))
+                    }
+                  />
+                </label>
+                <label className="td-filter-field">
+                  <span>To</span>
+                  <input
+                    type="date"
+                    value={draft.dateTo ?? ""}
+                    onChange={(event) =>
+                      setDraft((current) => ({ ...current, dateTo: event.target.value || null }))
+                    }
+                  />
+                </label>
+              </div>
+            </details>
             <div className="td-filter-actions">
               <span className="td-filter-note">
-                <SlidersHorizontal size={15} aria-hidden="true" /> Refine the public listings
+                <SlidersHorizontal size={15} aria-hidden="true" /> Refine listings
               </span>
               <div className="td-filter-buttons">
                 <button type="button" className="td-button td-button-quiet" onClick={clearFilters}>
@@ -255,9 +231,9 @@ export function TournamentDiscoveryPage() {
                 <div className="td-card-skeleton" key={index} />
               ))}
             </div>
-          ) : results.data.items.length === 0 ? (
+          ) : visibleItems.length === 0 ? (
             <div className="td-discovery-message">
-              <h3>No tournaments match these filters</h3>
+              <h3>No listings match these filters</h3>
               <p>Try widening your dates or clearing one of the filters.</p>
               <button type="button" className="td-button td-button-quiet" onClick={clearFilters}>
                 Clear filters
@@ -266,7 +242,7 @@ export function TournamentDiscoveryPage() {
           ) : (
             <>
               <div className="td-discovery-grid">
-                {results.data.items.map((item) => (
+                {visibleItems.map((item) => (
                   <TournamentCard key={item.submission_id} tournament={item} />
                 ))}
               </div>
@@ -301,62 +277,30 @@ export function TournamentDiscoveryPage() {
   );
 }
 
-function TournamentStrip({
-  items,
-  isLoading,
-  isError,
-  emptyTitle,
-  emptyDescription,
-}: {
-  items: HomepageTournament[];
-  isLoading: boolean;
-  isError: boolean;
-  emptyTitle: string;
-  emptyDescription: string;
-}) {
-  if (isError) {
-    return (
-      <div className="td-strip-error" role="status">
-        This section couldn&apos;t be loaded right now.
-      </div>
-    );
-  }
-  if (isLoading) {
-    return (
-      <div className="td-discovery-grid" aria-busy="true">
-        {Array.from({ length: 2 }, (_, index) => (
-          <div className="td-card-skeleton" key={index} />
-        ))}
-      </div>
-    );
-  }
-  if (items.length === 0) {
-    return (
-      <div className="td-discovery-message td-discovery-message-compact">
-        <h3>{emptyTitle}</h3>
-        <p>{emptyDescription}</p>
-      </div>
-    );
-  }
-  return (
-    <div className="td-discovery-grid">
-      {items.map((item) => (
-        <TournamentCard key={item.submission_id} tournament={item} />
-      ))}
-    </div>
-  );
+function getStatusLabel(item: HomepageTournament) {
+  if (item.tournament_status === "running") return "Live";
+  if (item.registration_available) return "Registration open";
+  if (item.tournament_status === "registration") return "Registration closed";
+  if (item.tournament_status === "finished" || item.tournament_status === "archived")
+    return "Ended";
+  return "Upcoming";
 }
 
 function TournamentCard({ tournament }: { tournament: HomepageTournament }) {
+  if (tournament.target_type === "event") return <EventCard event={tournament} />;
   const isLive = tournament.tournament_status === "running";
-  const format =
-    FORMATS.find((item) => item.value === tournament.pairing_system)?.label ??
-    tournament.pairing_system;
-  const startDate = new Date(`${tournament.start_date}T00:00:00`).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  const statusLabel = getStatusLabel(tournament);
+  const format = tournament.pairing_system
+    ? (FORMATS.find((item) => item.value === tournament.pairing_system)?.label ??
+      tournament.pairing_system)
+    : "Tournament";
+  const startDate = tournament.start_date
+    ? new Date(`${tournament.start_date}T00:00:00`).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : null;
   const location = [tournament.venue, tournament.city].filter(Boolean).join(" · ");
   const initials = tournament.academy_name
     .trim()
@@ -371,11 +315,8 @@ function TournamentCard({ tournament }: { tournament: HomepageTournament }) {
       <div className="td-card-topline">
         <span className={isLive ? "td-status-live" : "td-status-upcoming"}>
           {isLive ? <span aria-hidden="true" /> : <CalendarDays size={14} aria-hidden="true" />}
-          {isLive ? "LIVE NOW" : "UPCOMING"}
+          {statusLabel}
         </span>
-        {tournament.registration_available ? (
-          <span className="td-registration-available">Registration open</span>
-        ) : null}
       </div>
       <h3>
         <Link to="/t/$slug" params={{ slug: tournament.slug }} search={{ tab: "results" }}>
@@ -397,7 +338,7 @@ function TournamentCard({ tournament }: { tournament: HomepageTournament }) {
           <dt>
             <CalendarDays size={15} aria-hidden="true" /> Date
           </dt>
-          <dd>{startDate}</dd>
+          <dd>{startDate ?? "Date not announced"}</dd>
         </div>
         {location ? (
           <div>
@@ -410,7 +351,8 @@ function TournamentCard({ tournament }: { tournament: HomepageTournament }) {
         <div>
           <dt>Format</dt>
           <dd>
-            {format} · {tournament.num_rounds} rounds
+            {format}
+            {tournament.num_rounds ? ` · ${tournament.num_rounds} rounds` : ""}
           </dd>
         </div>
       </dl>
@@ -428,6 +370,110 @@ function TournamentCard({ tournament }: { tournament: HomepageTournament }) {
             className="td-card-register-link"
             to="/t/$slug/register"
             params={{ slug: tournament.slug }}
+          >
+            Register
+          </Link>
+        ) : null}
+      </div>
+    </article>
+  );
+}
+
+function EventCard({ event }: { event: HomepageTournament }) {
+  const isLive = event.tournament_status === "running";
+  const dates = [
+    event.start_date,
+    event.end_date && event.end_date !== event.start_date ? event.end_date : null,
+  ]
+    .filter(Boolean)
+    .map((date) =>
+      new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }),
+    );
+  const location = [event.venue, event.city].filter(Boolean).join(" · ");
+  const sections = event.sections ?? [];
+  const initials = event.academy_name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+
+  return (
+    <article className="td-tournament-card td-event-card">
+      <img
+        className="td-event-banner"
+        src={event.banner_url || "/defaults/event-banner.svg"}
+        alt={event.banner_url ? `${event.name} event banner` : ""}
+        loading="lazy"
+      />
+      <div className="td-card-topline">
+        <span className={isLive ? "td-status-live" : "td-status-upcoming"}>
+          {isLive ? <span aria-hidden="true" /> : <CalendarDays size={14} aria-hidden="true" />}
+          {getStatusLabel(event)}
+        </span>
+      </div>
+      <h3>
+        <Link to="/event/$slug" params={{ slug: event.slug }}>
+          {event.name}
+        </Link>
+      </h3>
+      <div className="td-academy-line">
+        {event.academy_logo ? (
+          <img src={event.academy_logo} alt="" loading="lazy" />
+        ) : (
+          <span className="td-academy-initials" aria-hidden="true">
+            {initials || "CM"}
+          </span>
+        )}
+        <span>{event.academy_name}</span>
+      </div>
+      <dl className="td-tournament-meta">
+        <div>
+          <dt>
+            <CalendarDays size={15} aria-hidden="true" /> Date
+          </dt>
+          <dd>{dates.join(" – ") || "Date not announced"}</dd>
+        </div>
+        {location ? (
+          <div>
+            <dt>
+              <MapPin size={15} aria-hidden="true" /> Venue
+            </dt>
+            <dd>{location}</dd>
+          </div>
+        ) : null}
+        <div>
+          <dt>Tournaments</dt>
+          <dd>{event.section_count ?? sections.length}</dd>
+        </div>
+      </dl>
+      {sections.length ? (
+        <details className="td-event-tournaments">
+          <summary>View included tournaments ({event.section_count ?? sections.length})</summary>
+          <ul>
+            {sections.map((section) => (
+              <li key={`${section.name}-${section.category ?? ""}`}>
+                <span>{section.name}</span>
+                {section.category ? <span>{section.category.replaceAll("_", " ")}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+      <div className="td-card-actions">
+        <Link className="td-card-primary-link" to="/event/$slug" params={{ slug: event.slug }}>
+          View event <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+        {event.registration_available ? (
+          <Link
+            className="td-card-register-link"
+            to="/register/event/$slug"
+            params={{ slug: event.slug }}
           >
             Register
           </Link>

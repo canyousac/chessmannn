@@ -4,9 +4,13 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { toastError } from "@/lib/errors/toast";
+import { homepageListingErrorMessage } from "@/services/academy/homepageListing-errors";
 import {
+  getAdminEventHomepageListingHistory,
   getAdminHomepageListingHistory,
+  publishEventHomepageListing,
   publishHomepageListing,
+  reviewEventHomepageListing,
   reviewHomepageListing,
   type HomepageAdminListing,
   type HomepageAdminBucket,
@@ -47,8 +51,13 @@ export function HomepageListingCard({
 }) {
   const queryClient = useQueryClient();
   const review = useServerFn(reviewHomepageListing);
+  const reviewEvent = useServerFn(reviewEventHomepageListing);
   const publish = useServerFn(publishHomepageListing);
+  const publishEvent = useServerFn(publishEventHomepageListing);
   const fetchHistory = useServerFn(getAdminHomepageListingHistory);
+  const fetchEventHistory = useServerFn(getAdminEventHomepageListingHistory);
+  const isEvent = listing.target_type === "event";
+  const targetName = listing.target_name ?? listing.tournament_name ?? "";
   const [feedback, setFeedback] = useState("");
   const [notes, setNotes] = useState("");
   const [displayFrom, setDisplayFrom] = useState("");
@@ -57,15 +66,23 @@ export function HomepageListingCard({
   const [actionError, setActionError] = useState<string | null>(null);
 
   const history = useQuery({
-    queryKey: ["admin", "homepage-listing-history", listing.id],
-    queryFn: () => fetchHistory({ data: { submissionId: listing.id } }),
+    queryKey: [
+      "admin",
+      "homepage-listing-history",
+      listing.target_type ?? "tournament",
+      listing.id,
+    ],
+    queryFn: () =>
+      isEvent
+        ? fetchEventHistory({ data: { submissionId: listing.id } })
+        : fetchHistory({ data: { submissionId: listing.id } }),
     enabled: historyOpen,
     staleTime: 30_000,
   });
 
   const reviewMutation = useMutation({
     mutationFn: (decision: "changes_requested" | "rejected" | "approved") =>
-      review({
+      (isEvent ? reviewEvent : review)({
         data: {
           submissionId: listing.id,
           decision,
@@ -78,18 +95,23 @@ export function HomepageListingCard({
       toast.success(decision === "approved" ? "Listing approved" : "Review saved");
       await queryClient.invalidateQueries({ queryKey: ["admin", "homepage-listings"] });
       await queryClient.invalidateQueries({
-        queryKey: ["admin", "homepage-listing-history", listing.id],
+        queryKey: [
+          "admin",
+          "homepage-listing-history",
+          listing.target_type ?? "tournament",
+          listing.id,
+        ],
       });
     },
     onError: (cause) => {
-      setActionError(cause instanceof Error ? cause.message : "Review action failed.");
+      setActionError(homepageListingErrorMessage(cause, "Review action failed.", "admin"));
       toastError(cause, "Could not save the review");
     },
   });
 
   const publishMutation = useMutation({
     mutationFn: (action: "publish" | "schedule" | "unpublish") =>
-      publish({
+      (isEvent ? publishEvent : publish)({
         data: {
           submissionId: listing.id,
           action,
@@ -108,11 +130,16 @@ export function HomepageListingCard({
       );
       await queryClient.invalidateQueries({ queryKey: ["admin", "homepage-listings"] });
       await queryClient.invalidateQueries({
-        queryKey: ["admin", "homepage-listing-history", listing.id],
+        queryKey: [
+          "admin",
+          "homepage-listing-history",
+          listing.target_type ?? "tournament",
+          listing.id,
+        ],
       });
     },
     onError: (cause) => {
-      setActionError(cause instanceof Error ? cause.message : "Publication action failed.");
+      setActionError(homepageListingErrorMessage(cause, "Publication action failed.", "admin"));
       toastError(cause, "Could not update publication");
     },
   });
@@ -134,9 +161,10 @@ export function HomepageListingCard({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                {listing.academy_name} · {listing.status.replaceAll("_", " ")}
+                {isEvent ? "Event" : "Tournament"} · {listing.academy_name} ·{" "}
+                {listing.status.replaceAll("_", " ")}
               </p>
-              <h2 className="mt-1 text-lg font-semibold leading-snug">{listing.tournament_name}</h2>
+              <h2 className="mt-1 text-lg font-semibold leading-snug">{targetName}</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Requested {displayDate(listing.requested_at)}
               </p>
@@ -152,7 +180,9 @@ export function HomepageListingCard({
 
           <dl className="grid gap-x-5 gap-y-3 text-sm sm:grid-cols-2 xl:grid-cols-3">
             <div>
-              <dt className="text-muted-foreground">Tournament dates</dt>
+              <dt className="text-muted-foreground">
+                {isEvent ? "Event dates" : "Tournament dates"}
+              </dt>
               <dd className="mt-1 font-medium">
                 {tournamentDate(listing.start_date)}
                 {listing.end_date && listing.end_date !== listing.start_date
@@ -164,16 +194,29 @@ export function HomepageListingCard({
               <dt className="text-muted-foreground">Venue and city</dt>
               <dd className="mt-1 font-medium">{location || "Not set"}</dd>
             </div>
-            <div>
-              <dt className="text-muted-foreground">Format</dt>
-              <dd className="mt-1 font-medium">
-                {formatName(listing.pairing_system)} · {listing.num_rounds} rounds
-              </dd>
-            </div>
+            {isEvent ? (
+              <div>
+                <dt className="text-muted-foreground">Included tournaments</dt>
+                <dd className="mt-1 font-medium">
+                  {listing.section_count ?? 0}
+                  {(listing.sections ?? []).length
+                    ? ` · ${(listing.sections ?? []).map((section) => `${section.name}${section.category ? ` (${formatName(section.category)})` : ""}`).join(", ")}`
+                    : " · none attached"}
+                </dd>
+              </div>
+            ) : (
+              <div>
+                <dt className="text-muted-foreground">Format</dt>
+                <dd className="mt-1 font-medium">
+                  {listing.pairing_system ? formatName(listing.pairing_system) : "Not set"}
+                  {listing.num_rounds ? ` · ${listing.num_rounds} rounds` : ""}
+                </dd>
+              </div>
+            )}
             <div>
               <dt className="text-muted-foreground">Lifecycle</dt>
               <dd className="mt-1 font-medium">
-                {listing.tournament_status}
+                {listing.tournament_status ?? listing.target_status ?? "Unknown"}
                 {listing.is_public ? " · public page enabled" : " · public page not enabled"}
               </dd>
             </div>
@@ -210,23 +253,46 @@ export function HomepageListingCard({
           ) : null}
 
           <div className="flex flex-wrap gap-3 text-sm">
-            <Link
-              className="font-semibold text-primary underline-offset-4 hover:underline"
-              to="/t/$slug"
-              params={{ slug: listing.slug }}
-              search={{ tab: "results" }}
-            >
-              Existing tournament page
-            </Link>
-            {listing.registration_available ? (
-              <Link
-                className="font-semibold text-primary underline-offset-4 hover:underline"
-                to="/t/$slug/register"
-                params={{ slug: listing.slug }}
-              >
-                Public registration page
-              </Link>
-            ) : null}
+            {isEvent ? (
+              <>
+                <Link
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
+                  to="/event/$slug"
+                  params={{ slug: listing.slug }}
+                >
+                  Existing public event page
+                </Link>
+                {listing.registration_available ? (
+                  <Link
+                    className="font-semibold text-primary underline-offset-4 hover:underline"
+                    to="/register/event/$slug"
+                    params={{ slug: listing.slug }}
+                  >
+                    Existing event registration
+                  </Link>
+                ) : null}
+              </>
+            ) : (
+              <>
+                <Link
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
+                  to="/t/$slug"
+                  params={{ slug: listing.slug }}
+                  search={{ tab: "results" }}
+                >
+                  Existing tournament page
+                </Link>
+                {listing.registration_available ? (
+                  <Link
+                    className="font-semibold text-primary underline-offset-4 hover:underline"
+                    to="/t/$slug/register"
+                    params={{ slug: listing.slug }}
+                  >
+                    Public registration page
+                  </Link>
+                ) : null}
+              </>
+            )}
           </div>
 
           {reviewable ? (
@@ -311,8 +377,8 @@ export function HomepageListingCard({
                     disabled={
                       busy ||
                       !listing.is_public ||
-                      listing.tournament_status === "finished" ||
-                      listing.tournament_status === "archived"
+                      (!isEvent &&
+                        ["finished", "archived"].includes(listing.tournament_status ?? ""))
                     }
                     onClick={() => publishMutation.mutate("publish")}
                   >
@@ -378,27 +444,48 @@ export function HomepageListingCard({
             <div className="flex items-center justify-between gap-2">
               <span
                 className={
-                  listing.tournament_status === "running"
+                  (listing.tournament_status ?? listing.target_status) === "running"
                     ? "rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive"
                     : "rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary"
                 }
               >
-                {listing.tournament_status === "running" ? "LIVE NOW" : "UPCOMING"}
+                {isEvent ? "EVENT" : (listing.tournament_status ?? "upcoming").toUpperCase()}
               </span>
               {listing.registration_available ? (
                 <span className="text-xs text-muted-foreground">Registration open</span>
               ) : null}
             </div>
-            <h3 className="font-semibold leading-snug">{listing.tournament_name}</h3>
+            {isEvent && listing.banner_url ? (
+              <img
+                className="h-28 w-full rounded-md object-cover"
+                src={listing.banner_url}
+                alt={`${targetName} event banner`}
+              />
+            ) : null}
+            <span className="w-fit rounded-full border px-2 py-1 text-[0.65rem] font-semibold uppercase tracking-wide">
+              {isEvent ? "Event" : "Tournament"}
+            </span>
+            <h3 className="font-semibold leading-snug">{targetName}</h3>
             <p className="text-sm text-muted-foreground">{listing.academy_name}</p>
             <div className="border-t pt-3 text-sm">
               <p>{tournamentDate(listing.start_date)}</p>
               <p className="mt-1 text-muted-foreground">{location || "Venue not set"}</p>
-              <p className="mt-1 text-muted-foreground">
-                {formatName(listing.pairing_system)} · {listing.num_rounds} rounds
-              </p>
+              {isEvent ? (
+                <p className="mt-1 text-muted-foreground">
+                  {listing.section_count ?? 0} tournaments ·{" "}
+                  {(listing.sections ?? []).map((section) => section.name).join(", ") ||
+                    "No tournaments listed"}
+                </p>
+              ) : (
+                <p className="mt-1 text-muted-foreground">
+                  {listing.pairing_system ? formatName(listing.pairing_system) : "Format not set"}
+                  {listing.num_rounds ? ` · ${listing.num_rounds} rounds` : ""}
+                </p>
+              )}
             </div>
-            <span className="text-sm font-semibold text-primary">View tournament →</span>
+            <span className="text-sm font-semibold text-primary">
+              {isEvent ? "View event →" : "View tournament →"}
+            </span>
           </div>
         </aside>
       </div>
@@ -414,7 +501,7 @@ export function HomepageListingCard({
         ) : null}
         {history.isError ? (
           <p className="mt-3 text-sm text-destructive" role="alert">
-            Could not load review history.
+            {homepageListingErrorMessage(history.error, "Could not load review history.", "admin")}
           </p>
         ) : null}
         {history.data ? (

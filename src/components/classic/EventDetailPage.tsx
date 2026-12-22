@@ -42,6 +42,7 @@ import { EventRegistrationLinkActions } from "@/components/events/EventRegistrat
 import { PublicVisibilityPill } from "@/components/common/PublicVisibilityPill";
 import { EventPlayerWorkspace } from "@/components/events/EventPlayerWorkspace";
 import { EventDetailsPanel } from "@/components/events/EventDetailsPanel";
+import { EventHomepageVisibilitySection } from "@/components/events/EventHomepageVisibilitySection";
 import { TournamentForm } from "@/components/tournaments/TournamentForm";
 import {
   archiveEvent,
@@ -362,6 +363,8 @@ export function ClassicEventDetailPage() {
           />
         </div>
       </div>
+
+      <EventHomepageVisibilitySection eventId={id} slug={ev.slug} />
 
       <Tabs
         value={

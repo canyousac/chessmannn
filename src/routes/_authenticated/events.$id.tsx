@@ -30,6 +30,7 @@ import { EventRegistrationLinkActions } from "@/components/events/EventRegistrat
 import { PublicVisibilityPill } from "@/components/common/PublicVisibilityPill";
 import { EventPlayerWorkspace } from "@/components/events/EventPlayerWorkspace";
 import { EventDetailsPanel } from "@/components/events/EventDetailsPanel";
+import { EventHomepageVisibilitySection } from "@/components/events/EventHomepageVisibilitySection";
 import { EventHero } from "@/components/events/EventHero";
 import { EventTournamentsPanel } from "@/components/events/EventTournamentsPanel";
 import { TournamentForm } from "@/components/tournaments/TournamentForm";
@@ -382,6 +383,8 @@ function EventDetailPage() {
           />
         </div>
       </div>
+
+      <EventHomepageVisibilitySection eventId={id} slug={ev.slug} />
 
       <Tabs
         value={
