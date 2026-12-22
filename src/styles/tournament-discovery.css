@@ -130,13 +130,12 @@
   gap: 0.55rem;
 }
 
-.td-listing-type {
-  color: var(--muted-foreground);
+.td-discovery .td-registration-badge {
+  height: auto;
+  padding: 0.25rem 0.6rem;
   font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  line-height: 1.2;
-  text-transform: uppercase;
+  font-weight: 650;
+  line-height: 1.25;
 }
 
 .td-listing-live {
@@ -181,6 +180,15 @@
   min-height: 2rem;
   color: var(--muted-foreground);
   font-size: 0.82rem;
+}
+
+.td-academy-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.td-academy-verified {
+  flex: none;
 }
 
 .td-academy-line img,

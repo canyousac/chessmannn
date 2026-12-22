@@ -114,6 +114,6 @@ describe("event homepage listings", () => {
     expect(adminCard).toMatch(/Existing event registration/);
     expect(discovery).toMatch(/to="\/event\/\$slug"/);
     expect(discovery).toMatch(/to="\/register\/event\/\$slug"/);
-    expect(discovery).toMatch(/tournament\.target_type === "event"/);
+    expect(discovery).toMatch(/listingKind\(tournament\) === "event"/);
   });
 });

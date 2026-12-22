@@ -10,6 +10,7 @@ import {
   FilterSearchInput,
   FilterToolbar,
 } from "@/components/common/filter-toolbar";
+import { VerifiedOrganiserBadge } from "@/components/registration/public/VerifiedOrganiserBadge";
 import { PublicResultsHeader } from "@/components/public/PublicResultsHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -151,7 +152,7 @@ export function TournamentDiscoveryPage() {
             </div>
             {results.data ? (
               <span className="td-results-count" aria-live="polite">
-                {results.data.total} listings
+                {results.data.total} {results.data.total === 1 ? "listing" : "listings"}
               </span>
             ) : null}
           </div>
@@ -347,7 +348,7 @@ function RegistrationStatusBadge({ item }: { item: HomepageTournament }) {
   return (
     <Badge
       variant={open ? "default" : "secondary"}
-      className="ml-auto shrink-0 gap-1.5 whitespace-nowrap"
+      className="td-registration-badge ml-auto shrink-0 gap-1.5 whitespace-nowrap"
       data-registration-state={state.key}
     >
       <span
@@ -362,12 +363,9 @@ function RegistrationStatusBadge({ item }: { item: HomepageTournament }) {
   );
 }
 
-function ListingTypeLine({ item }: { item: HomepageTournament }) {
+function ListingLiveMarker({ item }: { item: HomepageTournament }) {
   return (
     <div className="td-card-labels">
-      <span className="td-listing-type">
-        {listingKind(item) === "event" ? "Event" : "Tournament"}
-      </span>
       {isLiveListing(item) ? (
         <span className="td-listing-live">
           <span aria-hidden="true" />
@@ -378,7 +376,15 @@ function ListingTypeLine({ item }: { item: HomepageTournament }) {
   );
 }
 
-function AcademyLine({ name, logo }: { name: string; logo: string | null | undefined }) {
+function AcademyLine({
+  name,
+  logo,
+  verified,
+}: {
+  name: string;
+  logo: string | null | undefined;
+  verified: boolean;
+}) {
   const initials = name
     .trim()
     .split(/\s+/)
@@ -396,7 +402,8 @@ function AcademyLine({ name, logo }: { name: string; logo: string | null | undef
           {initials || "CM"}
         </span>
       )}
-      <span>{name}</span>
+      <span className="td-academy-name">{name}</span>
+      <VerifiedOrganiserBadge verified={verified} className="td-academy-verified" />
     </div>
   );
 }
@@ -414,22 +421,11 @@ export function TournamentCard({ tournament }: { tournament: HomepageTournament 
   if (listingKind(tournament) === "event") return <EventCard event={tournament} />;
 
   const registration = getRegistrationState(tournament);
-  const format = formatLabel(tournament.pairing_system);
-  const rounds = tournament.num_rounds ?? null;
-  const fieldValue =
-    format ??
-    (rounds ? (
-      <>
-        {rounds} <span className="text-sm font-normal text-text-muted">rounds</span>
-      </>
-    ) : undefined);
-  const fieldSub =
-    !format && !rounds ? "Player field" : rounds ? `${rounds} rounds` : "Player field";
 
   return (
     <article className="td-tournament-card">
       <div className="td-card-top">
-        <ListingTypeLine item={tournament} />
+        <ListingLiveMarker item={tournament} />
         <RegistrationStatusBadge item={tournament} />
       </div>
       <h3>
@@ -437,17 +433,20 @@ export function TournamentCard({ tournament }: { tournament: HomepageTournament 
           {tournament.name}
         </Link>
       </h3>
-      <AcademyLine name={tournament.academy_name} logo={tournament.academy_logo} />
+      <AcademyLine
+        name={tournament.academy_name}
+        logo={tournament.academy_logo}
+        verified={tournament.academy_verified === true}
+      />
       <DetailInfoStrip
         variant="card"
-        ariaLabel="Tournament dates, venue and field"
+        hideField
+        live={isLiveListing(tournament)}
+        ariaLabel="Tournament dates and venue"
         startDate={tournament.start_date}
         endDate={tournament.end_date}
         venue={tournament.venue}
         location={tournament.city || null}
-        fieldLabel="Field"
-        fieldValue={fieldValue}
-        fieldSub={fieldSub}
       />
       <CardActions
         viewTo={
@@ -480,47 +479,38 @@ export function EventCard({ event }: { event: HomepageTournament }) {
   const registration = getRegistrationState(event);
   const sections = event.sections ?? [];
   const includedCount = event.section_count ?? sections.length;
-  const formats = Array.from(
-    new Set(
-      sections
-        .map((section) => formatLabel(section.category))
-        .filter((value): value is string => Boolean(value)),
-    ),
-  );
-  const fieldSub = formats.length ? formats.join(" · ") : "Included tournaments";
 
   return (
     <article className="td-tournament-card td-event-card">
+      <div className="td-card-top">
+        <ListingLiveMarker item={event} />
+        <RegistrationStatusBadge item={event} />
+      </div>
       <img
         className="td-event-banner"
         src={event.banner_url || "/defaults/event-banner.svg"}
         alt={event.banner_url ? `${event.name} event banner` : ""}
         loading="lazy"
       />
-      <div className="td-card-top">
-        <ListingTypeLine item={event} />
-        <RegistrationStatusBadge item={event} />
-      </div>
       <h3>
         <Link to="/event/$slug" params={{ slug: event.slug }}>
           {event.name}
         </Link>
       </h3>
-      <AcademyLine name={event.academy_name} logo={event.academy_logo} />
+      <AcademyLine
+        name={event.academy_name}
+        logo={event.academy_logo}
+        verified={event.academy_verified === true}
+      />
       <DetailInfoStrip
         variant="card"
-        ariaLabel="Event dates, venue and field"
+        hideField
+        live={isLiveListing(event)}
+        ariaLabel="Event dates and venue"
         startDate={event.start_date}
         endDate={event.end_date}
         venue={event.venue}
         location={event.city || null}
-        fieldLabel="Field"
-        fieldValue={
-          <>
-            {includedCount} <span className="text-sm font-normal text-text-muted">tournaments</span>
-          </>
-        }
-        fieldSub={fieldSub}
       />
       {includedCount > 0 || sections.length > 0 ? (
         <div className="td-event-tournaments">

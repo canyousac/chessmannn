@@ -25,12 +25,114 @@ export interface HomepageTournament {
   city: string | null;
   academy_name: string;
   academy_logo: string | null;
+  /** True when the organizer's saved branding document marks the organiser as verified. */
+  academy_verified?: boolean;
   registration_available: boolean;
 }
 
 export interface HomepageTournamentPage {
   items: HomepageTournament[];
   total: number;
+}
+
+type AnonymousClient = ReturnType<typeof anonClient>;
+
+interface BrandingRow {
+  tournament_id?: string | null;
+  event_id?: string | null;
+  registration_branding?: unknown;
+  updated_at?: string | null;
+}
+
+function hasVerifiedHost(branding: unknown) {
+  if (!branding || typeof branding !== "object") return false;
+  const host = (branding as { host?: unknown }).host;
+  if (!host || typeof host !== "object") return false;
+  return (host as { verified?: unknown }).verified === true;
+}
+
+/**
+ * The registration form's branding document is the source of truth for the
+ * verified organiser seal, so discovery reads the same flag as registration.
+ * A lookup failure only hides the seal; it never hides a published listing.
+ */
+async function loadListingVerification(client: AnonymousClient, items: HomepageTournament[]) {
+  const tournamentIds = Array.from(
+    new Set(
+      items
+        .map((item) => (item.target_type === "event" ? null : item.tournament_id))
+        .filter((id): id is string => Boolean(id)),
+    ),
+  );
+  const eventIds = Array.from(
+    new Set(
+      items
+        .map((item) => (item.target_type === "event" ? item.event_id : null))
+        .filter((id): id is string => Boolean(id)),
+    ),
+  );
+  if (tournamentIds.length === 0 && eventIds.length === 0) return new Map<string, boolean>();
+
+  const tournamentForms = tournamentIds.length
+    ? await client
+        .from("registration_forms")
+        .select("tournament_id, registration_branding, updated_at")
+        .eq("status", "published")
+        .in("tournament_id", tournamentIds)
+    : { data: [] as BrandingRow[], error: null };
+  const eventForms = eventIds.length
+    ? await client
+        .from("registration_forms")
+        .select("event_id, registration_branding, updated_at")
+        .eq("status", "published")
+        .in("event_id", eventIds)
+    : { data: [] as BrandingRow[], error: null };
+  const eventFallbacks = eventIds.length
+    ? await client.from("events").select("id, registration_branding").in("id", eventIds)
+    : { data: [] as { id: string; registration_branding?: unknown }[], error: null };
+
+  const formByTournament = new Map<string, { branding: unknown; updatedAt: string }>();
+  for (const row of (tournamentForms.data ?? []) as BrandingRow[]) {
+    if (!row.tournament_id) continue;
+    const current = formByTournament.get(row.tournament_id);
+    const updatedAt = row.updated_at ?? "";
+    if (!current || updatedAt > current.updatedAt) {
+      formByTournament.set(row.tournament_id, { branding: row.registration_branding, updatedAt });
+    }
+  }
+  const formByEvent = new Map<string, { branding: unknown; updatedAt: string }>();
+  for (const row of (eventForms.data ?? []) as BrandingRow[]) {
+    if (!row.event_id) continue;
+    const current = formByEvent.get(row.event_id);
+    const updatedAt = row.updated_at ?? "";
+    if (!current || updatedAt > current.updatedAt) {
+      formByEvent.set(row.event_id, { branding: row.registration_branding, updatedAt });
+    }
+  }
+  const eventBranding = new Map<string, unknown>();
+  for (const row of (eventFallbacks.data ?? []) as {
+    id: string;
+    registration_branding?: unknown;
+  }[]) {
+    eventBranding.set(row.id, row.registration_branding);
+  }
+
+  const verifiedBySubmission = new Map<string, boolean>();
+  for (const item of items) {
+    if (item.target_type === "event") {
+      const eventId = item.event_id ?? null;
+      if (!eventId) continue;
+      const form = formByEvent.get(eventId);
+      const verified = form
+        ? hasVerifiedHost(form.branding)
+        : hasVerifiedHost(eventBranding.get(eventId));
+      verifiedBySubmission.set(item.submission_id, verified);
+    } else if (item.tournament_id) {
+      const form = formByTournament.get(item.tournament_id);
+      verifiedBySubmission.set(item.submission_id, form ? hasVerifiedHost(form.branding) : false);
+    }
+  }
+  return verifiedBySubmission;
 }
 
 const homepageInputSchema = z
@@ -69,8 +171,15 @@ export const getPublicHomepageTournaments = createServerFn({ method: "GET" })
     }
     if (error) throw new Error("Tournament discovery is temporarily unavailable.");
     const result = (rows ?? []) as (HomepageTournament & { total_count: number | string })[];
+    const items = result.map(({ total_count: _count, ...item }) => item);
+    const verification = await loadListingVerification(client, items).catch(
+      () => new Map<string, boolean>(),
+    );
     return {
-      items: result.map(({ total_count: _count, ...item }) => item),
+      items: items.map((item) => ({
+        ...item,
+        academy_verified: verification.get(item.submission_id) === true,
+      })),
       total: Number(result[0]?.total_count ?? 0),
     };
   });

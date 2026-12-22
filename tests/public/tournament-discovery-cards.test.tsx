@@ -81,8 +81,14 @@ const event: HomepageTournament = {
   city: "Bengaluru",
   academy_name: "Chess Academy",
   academy_logo: null,
+  academy_verified: true,
   registration_available: true,
 };
+
+function calendarDate(daysFromToday: number) {
+  const today = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
+  return new Date(today.getTime() + daysFromToday * 86_400_000).toISOString().slice(0, 10);
+}
 
 const tournament: HomepageTournament = {
   submission_id: "tournament-submission",
@@ -103,18 +109,38 @@ const tournament: HomepageTournament = {
   city: "Bengaluru",
   academy_name: "Chess Academy",
   academy_logo: null,
+  academy_verified: false,
   registration_available: true,
 };
 
 describe("event listing card", () => {
+  it("places the registration pill above the banner and drops the type label", () => {
+    render(<EventCard event={{ ...event, banner_url: "https://example.test/banner.jpg" }} />);
+
+    const badge = screen.getByText("Registration open");
+    const banner = screen.getByRole("img", { name: "Winter Open event banner" });
+    expect(badge.compareDocumentPosition(banner) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByText("Event")).toBeNull();
+    expect(screen.queryByText("EVENT")).toBeNull();
+    expect(screen.queryByText("Tournament")).toBeNull();
+  });
+
+  it("shows the verified seal only for a verified academy", () => {
+    const { rerender } = render(<EventCard event={event} />);
+    expect(screen.getByText("Verified organiser")).toBeTruthy();
+
+    rerender(<EventCard event={{ ...event, academy_verified: false }} />);
+    expect(screen.queryByText("Verified organiser")).toBeNull();
+  });
+
   it("shows one expandable tournament-count row with the real count and formats", () => {
     render(<EventCard event={event} />);
 
-    expect(screen.getByText("Event")).toBeTruthy();
     expect(screen.getByText("Registration open")).toBeTruthy();
     expect(screen.getByText("Dec 28, 2026 – Dec 30, 2026")).toBeTruthy();
     expect(screen.getByText("RMZ Hall")).toBeTruthy();
     expect(screen.getByText("Bengaluru")).toBeTruthy();
+    expect(screen.queryByText("Field")).toBeNull();
 
     const toggle = screen.getByRole("button", { name: /Tournaments 3 Show all/ });
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
@@ -165,18 +191,21 @@ describe("event listing card", () => {
 });
 
 describe("standalone tournament card", () => {
-  it("uses the shared detail strip for dates, venue and field without inventing player counts", () => {
+  it("shows dates and venue without a Field column or type label", () => {
     render(<TournamentCard tournament={tournament} />);
 
-    expect(screen.getByText("Tournament")).toBeTruthy();
+    expect(screen.queryByText("Tournament")).toBeNull();
     expect(screen.getByText("Registration open")).toBeTruthy();
     expect(screen.getByText("City Championship")).toBeTruthy();
     expect(screen.getByText("Dec 28, 2026 – Dec 29, 2026")).toBeTruthy();
     expect(screen.getByText("RMZ Hall")).toBeTruthy();
     expect(screen.getByText("Bengaluru")).toBeTruthy();
-    expect(screen.getByText("Swiss")).toBeTruthy();
-    expect(screen.getByText("5 rounds")).toBeTruthy();
+    expect(screen.queryByText("Field")).toBeNull();
+    expect(screen.queryByText("Swiss")).toBeNull();
+    expect(screen.queryByText("5 rounds")).toBeNull();
     expect(screen.queryByText(/players/)).toBeNull();
+    expect(screen.queryByText("Verified organiser")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Tournaments/ })).toBeNull();
 
     expect(screen.getByRole("link", { name: "Register" }).getAttribute("href")).toBe(
       "/t/city-championship/register",
@@ -184,6 +213,57 @@ describe("standalone tournament card", () => {
     expect(screen.getByRole("link", { name: /View tournament/ }).getAttribute("href")).toBe(
       "/t/city-championship?tab=results",
     );
+  });
+
+  it("uses calendar-day countdown wording without negative values", () => {
+    const { rerender } = render(
+      <TournamentCard
+        tournament={{ ...tournament, start_date: calendarDate(19), end_date: calendarDate(20) }}
+      />,
+    );
+    expect(screen.getByText("19 days left")).toBeTruthy();
+    expect(screen.queryByText(/Starts in/)).toBeNull();
+
+    rerender(
+      <TournamentCard
+        tournament={{ ...tournament, start_date: calendarDate(1), end_date: calendarDate(1) }}
+      />,
+    );
+    expect(screen.getByText("1 day left")).toBeTruthy();
+
+    rerender(
+      <TournamentCard
+        tournament={{ ...tournament, start_date: calendarDate(0), end_date: calendarDate(0) }}
+      />,
+    );
+    expect(screen.getByText("Starts today")).toBeTruthy();
+
+    rerender(
+      <TournamentCard
+        tournament={{
+          ...tournament,
+          start_date: calendarDate(-2),
+          end_date: calendarDate(2),
+          target_status: "running",
+        }}
+      />,
+    );
+    expect(screen.getByText("Live now")).toBeTruthy();
+
+    rerender(
+      <TournamentCard
+        tournament={{
+          ...tournament,
+          start_date: calendarDate(-5),
+          end_date: calendarDate(-1),
+        }}
+      />,
+    );
+    expect(screen.getByText("Started")).toBeTruthy();
+    expect(screen.queryByText(/-\d/)).toBeNull();
+
+    rerender(<TournamentCard tournament={{ ...tournament, start_date: null, end_date: null }} />);
+    expect(screen.queryByText(/days? left|Starts today|Live now|Started|Ongoing/)).toBeNull();
   });
 
   it("derives registration state from the authoritative availability flag and lifecycle", () => {
