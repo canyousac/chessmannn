@@ -444,9 +444,11 @@ export function resolveConfirmation(input: ConfirmationInput): ConfirmationResul
 export const REGISTRATION_NUMBER_PREFIX = "REG";
 
 /**
- * The human-facing registration number, generated at confirmation time and
- * only then. Derived from the immutable `sequence` the intake layer already
- * assigns, so it is unique, stable and race-free without a counter.
+ * Legacy global registration number for event-only registrations that have no
+ * tournament to scope a prefix to. Tournament registrations and event
+ * registrations with tournament entries use the stored tournament-scoped
+ * `registration_number` (`OPE-0001`) — never this formatter, which would
+ * substitute a generic sequence for the canonical number.
  *
  * Mirrored exactly by `public.registration_confirmation_number` in SQL; the two
  * must produce the same string for the same sequence.

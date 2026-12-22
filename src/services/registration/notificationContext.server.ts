@@ -13,6 +13,7 @@ import {
   formatStartTime,
 } from "@/lib/events/event-details";
 import { parseBranding } from "@/lib/events/registration-branding";
+import { resolveCanonicalRegistrationNumber } from "@/lib/registration/numbering";
 import {
   buildPaymentUploadUrl,
   buildRegistrationTrackingUrl,
@@ -69,6 +70,26 @@ export async function resolveRegistrationNotificationContext(
     phone: string | null;
     public_token: string | null;
   };
+
+  // Event-level parents store a legacy generic REG- number on their own row;
+  // their tournament entries hold the canonical <CODE>-<SEQ4> number. Read
+  // the stored entry value — never derive or generate one here.
+  let registrationNumber = row.registration_number;
+  if (row.tournament_id === null) {
+    const { data: entries } = await supabase
+      .from("registrations")
+      .select("registration_number")
+      .eq("parent_registration_id", row.id)
+      .not("registration_number", "is", null)
+      .order("sequence", { ascending: true });
+    registrationNumber = resolveCanonicalRegistrationNumber({
+      registration: {
+        tournament_id: row.tournament_id,
+        registration_number: row.registration_number,
+      },
+      entries: (entries ?? []) as Array<{ registration_number: string | null }>,
+    });
+  }
 
   let tournamentName: string | null = null;
   let eventDate: string | null = null;
@@ -143,7 +164,7 @@ export async function resolveRegistrationNotificationContext(
     tournamentId: row.tournament_id,
     tournamentName,
     registrationId: row.id,
-    registrationNumber: row.registration_number,
+    registrationNumber,
     fullName: row.full_name,
     email: row.email,
     phone: row.phone,
