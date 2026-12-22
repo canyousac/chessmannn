@@ -42,6 +42,7 @@ export interface FilterSearchInputProps {
   /** Screen-reader label; defaults to the placeholder. */
   label?: string;
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
+  onBlur?: () => void;
   className?: string;
 }
 
@@ -52,6 +53,7 @@ export function FilterSearchInput({
   placeholder,
   label,
   onKeyDown,
+  onBlur,
   className,
 }: FilterSearchInputProps) {
   return (
@@ -70,6 +72,7 @@ export function FilterSearchInput({
         aria-label={label ?? placeholder}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={onKeyDown}
+        onBlur={onBlur}
         className="bg-muted/40 h-11 w-full rounded-full border-separator-strong pl-9 pr-9 text-base"
       />
     </div>

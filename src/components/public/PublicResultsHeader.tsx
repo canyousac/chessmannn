@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { ChessManagerLogo } from "@/components/brand/ChessManagerLogo";
 import { PublicAppearanceMenuButton } from "@/components/public/PublicAppearanceControls";
+import { landingSectionHref, type LandingSection } from "@/lib/public/landing-sections";
 import { cn } from "@/lib/utils";
 
 /** The shared public brand and navigation header for standings and discovery. */
@@ -18,6 +19,9 @@ export function PublicResultsHeader({
 }) {
   const navClass =
     "rounded-full px-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+  const sectionHref = (section: LandingSection) =>
+    activePage === "landing" ? `#${section}` : landingSectionHref(section);
 
   return (
     <header className={cn("border-b border-border/70 bg-card/40", className)}>
@@ -39,15 +43,15 @@ export function PublicResultsHeader({
           >
             Tournaments
           </Link>
-          <a className={navClass} href={activePage === "landing" ? "#features" : "/#features"}>
+          <a className={navClass} href={sectionHref("features")}>
             Features
           </a>
-          <a className={navClass} href={activePage === "landing" ? "#how" : "/#how"}>
+          <a className={navClass} href={sectionHref("how")}>
             How it works
           </a>
-          <a className={navClass} href="#">
+          <Link className={navClass} to="/support" search={{ page: "help" }}>
             Docs
-          </a>
+          </Link>
         </nav>
         <div className="ml-auto flex shrink-0 items-center">
           {actions ??

@@ -1,21 +1,34 @@
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
+import { DetailInfoStrip } from "@/components/common/DetailInfoStrip";
 import {
-  ArrowLeft,
-  ArrowRight,
-  CalendarDays,
-  MapPin,
-  Search,
-  SlidersHorizontal,
-} from "lucide-react";
+  FilterPopoverButton,
+  FilterResetButton,
+  FilterSearchInput,
+  FilterToolbar,
+} from "@/components/common/filter-toolbar";
 import { PublicResultsHeader } from "@/components/public/PublicResultsHeader";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   getPublicHomepageTournaments,
   type HomepageTournament,
   type HomepageTournamentStatus,
 } from "@/services/public/homepageTournaments.functions";
+import { getRegistrationState, isLiveListing, listingKind } from "@/lib/public/discovery-state";
+import { cn } from "@/lib/utils";
 import "@/styles/tournament-discovery.css";
 
 const PAGE_SIZE = 40;
@@ -24,6 +37,11 @@ const FORMATS = [
   { value: "round_robin", label: "Round robin" },
   { value: "manual", label: "Manual pairing" },
 ];
+const FORMAT_LABELS: Record<string, string> = Object.fromEntries(
+  FORMATS.map((format) => [format.value, format.label]),
+);
+
+type KindFilter = "all" | "event" | "tournament";
 
 interface Filters {
   search: string;
@@ -43,12 +61,22 @@ const EMPTY_FILTERS: Filters = {
   dateTo: null,
 };
 
+function formatLabel(value: string | null | undefined) {
+  if (!value) return null;
+  return FORMAT_LABELS[value] ?? value.replaceAll("_", " ");
+}
+
+function isComposing(event: KeyboardEvent<HTMLInputElement>) {
+  return event.nativeEvent.isComposing || event.keyCode === 229;
+}
+
 export function TournamentDiscoveryPage() {
   const fetchTournaments = useServerFn(getPublicHomepageTournaments);
-  const [draft, setDraft] = useState(EMPTY_FILTERS);
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [searchInput, setSearchInput] = useState("");
+  const [locationInput, setLocationInput] = useState("");
+  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [page, setPage] = useState(0);
-  const [kind, setKind] = useState<"all" | "event" | "tournament">("all");
+  const [kind, setKind] = useState<KindFilter>("all");
 
   const results = useQuery({
     queryKey: ["public-homepage-tournaments", "all", filters, page],
@@ -59,26 +87,53 @@ export function TournamentDiscoveryPage() {
     staleTime: 60_000,
   });
 
-  function applyFilters(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setFilters({
-      ...draft,
-      search: draft.search.trim(),
-      location: draft.location.trim(),
-    });
+  function updateFilters(patch: Partial<Filters>) {
+    setFilters((current) => ({ ...current, ...patch }));
     setPage(0);
   }
 
+  function applySearch() {
+    const next = searchInput.trim();
+    setFilters((current) => (current.search === next ? current : { ...current, search: next }));
+    setPage(0);
+  }
+
+  function commitLocation() {
+    const next = locationInput.trim();
+    setFilters((current) => (current.location === next ? current : { ...current, location: next }));
+    setPage(0);
+  }
+
+  function handleSearchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== "Enter" || isComposing(event)) return;
+    applySearch();
+  }
+
+  function handleLocationKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== "Enter" || isComposing(event)) return;
+    commitLocation();
+  }
+
   function clearFilters() {
-    setDraft(EMPTY_FILTERS);
+    setSearchInput("");
+    setLocationInput("");
     setFilters(EMPTY_FILTERS);
     setKind("all");
     setPage(0);
   }
 
+  const activeFilterCount =
+    (kind !== "all" ? 1 : 0) +
+    (filters.status !== "all" ? 1 : 0) +
+    (filters.location ? 1 : 0) +
+    (filters.format ? 1 : 0) +
+    (filters.dateFrom ? 1 : 0) +
+    (filters.dateTo ? 1 : 0);
+  const hasQuery = activeFilterCount > 0 || filters.search !== "";
+
   const totalPages = Math.ceil((results.data?.total ?? 0) / PAGE_SIZE);
   const visibleItems = (results.data?.items ?? []).filter(
-    (item) => kind === "all" || item.target_type === kind,
+    (item) => kind === "all" || listingKind(item) === kind,
   );
 
   return (
@@ -103,122 +158,121 @@ export function TournamentDiscoveryPage() {
         </header>
 
         <section className="td-discovery-section" aria-label="Published tournaments and events">
-          <form className="td-filter-panel" onSubmit={applyFilters}>
-            <div className="td-filter-grid">
-              <label className="td-filter-field td-filter-search">
-                <span>Tournament, event or organizer</span>
-                <span className="td-input-wrap">
-                  <Search size={17} aria-hidden="true" />
-                  <input
-                    value={draft.search}
-                    onChange={(event) =>
-                      setDraft((current) => ({ ...current, search: event.target.value }))
-                    }
-                    placeholder="Search tournaments, events or organizers"
-                    maxLength={120}
-                  />
-                </span>
-              </label>
-              <label className="td-filter-field">
-                <span>Type</span>
-                <select
+          <FilterToolbar label="Tournament discovery filters">
+            <FilterSearchInput
+              id="tournament-discovery-search"
+              value={searchInput}
+              onChange={setSearchInput}
+              onKeyDown={handleSearchKeyDown}
+              onBlur={applySearch}
+              placeholder="Search tournaments, events or academies…"
+              label="Search tournaments, events or academies"
+            />
+
+            <FilterPopoverButton
+              label="Filter tournaments and events"
+              activeCount={activeFilterCount}
+              contentClassName="max-h-[var(--radix-popover-content-available-height)] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto"
+            >
+              <div className="space-y-1">
+                <Label htmlFor="tournament-type-filter">Type</Label>
+                <Select
                   value={kind}
-                  onChange={(event) => {
-                    setKind(event.target.value as "all" | "event" | "tournament");
+                  onValueChange={(value) => {
+                    setKind(value as KindFilter);
                     setPage(0);
                   }}
                 >
-                  <option value="all">Events and tournaments</option>
-                  <option value="event">Events</option>
-                  <option value="tournament">Standalone tournaments</option>
-                </select>
-              </label>
-              <label className="td-filter-field">
-                <span>Status</span>
-                <select
-                  value={draft.status}
-                  onChange={(event) =>
-                    setDraft((current) => ({
-                      ...current,
-                      status: event.target.value as HomepageTournamentStatus,
-                    }))
+                  <SelectTrigger id="tournament-type-filter" aria-label="Listing type filter">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Events and tournaments</SelectItem>
+                    <SelectItem value="event">Events</SelectItem>
+                    <SelectItem value="tournament">Standalone tournaments</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1">
+                <Label htmlFor="tournament-status-filter">Status</Label>
+                <Select
+                  value={filters.status}
+                  onValueChange={(value) =>
+                    updateFilters({ status: value as HomepageTournamentStatus })
                   }
                 >
-                  <option value="all">All statuses</option>
-                  <option value="live">Live</option>
-                  <option value="upcoming">Upcoming</option>
-                </select>
-              </label>
-            </div>
-            <details className="td-advanced-filters">
-              <summary>Location, format and dates</summary>
-              <div className="td-filter-grid">
-                <label className="td-filter-field">
-                  <span>Location</span>
-                  <span className="td-input-wrap">
-                    <MapPin size={16} aria-hidden="true" />
-                    <input
-                      value={draft.location}
-                      onChange={(event) =>
-                        setDraft((current) => ({ ...current, location: event.target.value }))
-                      }
-                      placeholder="City or venue"
-                      maxLength={120}
-                    />
-                  </span>
-                </label>
-                <label className="td-filter-field">
-                  <span>Format</span>
-                  <select
-                    value={draft.format}
-                    onChange={(event) =>
-                      setDraft((current) => ({ ...current, format: event.target.value }))
-                    }
-                  >
-                    <option value="">All formats</option>
+                  <SelectTrigger id="tournament-status-filter" aria-label="Status filter">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All statuses</SelectItem>
+                    <SelectItem value="live">Live</SelectItem>
+                    <SelectItem value="upcoming">Upcoming</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1">
+                <Label htmlFor="tournament-location-filter">Location</Label>
+                <Input
+                  id="tournament-location-filter"
+                  value={locationInput}
+                  onChange={(event) => setLocationInput(event.target.value)}
+                  onBlur={commitLocation}
+                  onKeyDown={handleLocationKeyDown}
+                  placeholder="City or venue"
+                  maxLength={120}
+                  autoComplete="off"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label htmlFor="tournament-format-filter">Format</Label>
+                <Select
+                  value={filters.format || "all"}
+                  onValueChange={(value) => updateFilters({ format: value === "all" ? "" : value })}
+                >
+                  <SelectTrigger id="tournament-format-filter" aria-label="Format filter">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All formats</SelectItem>
                     {FORMATS.map((format) => (
-                      <option key={format.value} value={format.value}>
+                      <SelectItem key={format.value} value={format.value}>
                         {format.label}
-                      </option>
+                      </SelectItem>
                     ))}
-                  </select>
-                </label>
-                <label className="td-filter-field">
-                  <span>From</span>
-                  <input
-                    type="date"
-                    value={draft.dateFrom ?? ""}
-                    onChange={(event) =>
-                      setDraft((current) => ({ ...current, dateFrom: event.target.value || null }))
-                    }
-                  />
-                </label>
-                <label className="td-filter-field">
-                  <span>To</span>
-                  <input
-                    type="date"
-                    value={draft.dateTo ?? ""}
-                    onChange={(event) =>
-                      setDraft((current) => ({ ...current, dateTo: event.target.value || null }))
-                    }
-                  />
-                </label>
+                  </SelectContent>
+                </Select>
               </div>
-            </details>
-            <div className="td-filter-actions">
-              <span className="td-filter-note">
-                <SlidersHorizontal size={15} aria-hidden="true" /> Refine listings
-              </span>
-              <div className="td-filter-buttons">
-                <button type="button" className="td-button td-button-quiet" onClick={clearFilters}>
-                  Clear filters
-                </button>
-                <button type="submit" className="td-button td-button-primary">
-                  Apply filters
-                </button>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label htmlFor="tournament-date-from">From</Label>
+                  <Input
+                    id="tournament-date-from"
+                    type="date"
+                    value={filters.dateFrom ?? ""}
+                    max={filters.dateTo ?? undefined}
+                    onChange={(event) => updateFilters({ dateFrom: event.target.value || null })}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="tournament-date-to">To</Label>
+                  <Input
+                    id="tournament-date-to"
+                    type="date"
+                    value={filters.dateTo ?? ""}
+                    min={filters.dateFrom ?? undefined}
+                    onChange={(event) => updateFilters({ dateTo: event.target.value || null })}
+                  />
+                </div>
               </div>
-            </div>
-          </form>
+
+              <FilterResetButton onClick={clearFilters}>Clear filters</FilterResetButton>
+            </FilterPopoverButton>
+          </FilterToolbar>
 
           {results.isError ? (
             <div className="td-discovery-message" role="alert">
@@ -235,9 +289,17 @@ export function TournamentDiscoveryPage() {
             <div className="td-discovery-message">
               <h3>No listings match these filters</h3>
               <p>Try widening your dates or clearing one of the filters.</p>
-              <button type="button" className="td-button td-button-quiet" onClick={clearFilters}>
-                Clear filters
-              </button>
+              {hasQuery ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-4"
+                  onClick={clearFilters}
+                >
+                  Clear filters
+                </Button>
+              ) : null}
             </div>
           ) : (
             <>
@@ -248,25 +310,27 @@ export function TournamentDiscoveryPage() {
               </div>
               {totalPages > 1 ? (
                 <nav className="td-pagination" aria-label="Tournament result pages">
-                  <button
+                  <Button
                     type="button"
-                    className="td-page-button"
+                    variant="outline"
+                    size="sm"
                     onClick={() => setPage((current) => Math.max(0, current - 1))}
                     disabled={page === 0 || results.isFetching}
                   >
-                    <ArrowLeft size={16} aria-hidden="true" /> Previous
-                  </button>
+                    <ArrowLeft aria-hidden="true" /> Previous
+                  </Button>
                   <span aria-live="polite">
                     Page {page + 1} of {totalPages}
                   </span>
-                  <button
+                  <Button
                     type="button"
-                    className="td-page-button"
+                    variant="outline"
+                    size="sm"
                     onClick={() => setPage((current) => Math.min(totalPages - 1, current + 1))}
                     disabled={page >= totalPages - 1 || results.isFetching}
                   >
-                    Next <ArrowRight size={16} aria-hidden="true" />
-                  </button>
+                    Next <ArrowRight aria-hidden="true" />
+                  </Button>
                 </nav>
               ) : null}
             </>
@@ -277,32 +341,45 @@ export function TournamentDiscoveryPage() {
   );
 }
 
-function getStatusLabel(item: HomepageTournament) {
-  if (item.tournament_status === "running") return "Live";
-  if (item.registration_available) return "Registration open";
-  if (item.tournament_status === "registration") return "Registration closed";
-  if (item.tournament_status === "finished" || item.tournament_status === "archived")
-    return "Ended";
-  return "Upcoming";
+function RegistrationStatusBadge({ item }: { item: HomepageTournament }) {
+  const state = getRegistrationState(item);
+  const open = state.key === "open";
+  return (
+    <Badge
+      variant={open ? "default" : "secondary"}
+      className="ml-auto shrink-0 gap-1.5 whitespace-nowrap"
+      data-registration-state={state.key}
+    >
+      <span
+        className={cn(
+          "size-1.5 shrink-0 rounded-full",
+          open ? "bg-primary-foreground" : "bg-text-muted",
+        )}
+        aria-hidden="true"
+      />
+      {state.label}
+    </Badge>
+  );
 }
 
-function TournamentCard({ tournament }: { tournament: HomepageTournament }) {
-  if (tournament.target_type === "event") return <EventCard event={tournament} />;
-  const isLive = tournament.tournament_status === "running";
-  const statusLabel = getStatusLabel(tournament);
-  const format = tournament.pairing_system
-    ? (FORMATS.find((item) => item.value === tournament.pairing_system)?.label ??
-      tournament.pairing_system)
-    : "Tournament";
-  const startDate = tournament.start_date
-    ? new Date(`${tournament.start_date}T00:00:00`).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
-    : null;
-  const location = [tournament.venue, tournament.city].filter(Boolean).join(" · ");
-  const initials = tournament.academy_name
+function ListingTypeLine({ item }: { item: HomepageTournament }) {
+  return (
+    <div className="td-card-labels">
+      <span className="td-listing-type">
+        {listingKind(item) === "event" ? "Event" : "Tournament"}
+      </span>
+      {isLiveListing(item) ? (
+        <span className="td-listing-live">
+          <span aria-hidden="true" />
+          Live
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+function AcademyLine({ name, logo }: { name: string; logo: string | null | undefined }) {
+  const initials = name
     .trim()
     .split(/\s+/)
     .slice(0, 2)
@@ -311,97 +388,106 @@ function TournamentCard({ tournament }: { tournament: HomepageTournament }) {
     .toUpperCase();
 
   return (
-    <article className="td-tournament-card">
-      <div className="td-card-topline">
-        <span className={isLive ? "td-status-live" : "td-status-upcoming"}>
-          {isLive ? <span aria-hidden="true" /> : <CalendarDays size={14} aria-hidden="true" />}
-          {statusLabel}
+    <div className="td-academy-line">
+      {logo ? (
+        <img src={logo} alt="" loading="lazy" />
+      ) : (
+        <span className="td-academy-initials" aria-hidden="true">
+          {initials || "CM"}
         </span>
+      )}
+      <span>{name}</span>
+    </div>
+  );
+}
+
+function CardActions({ viewTo, registerSlot }: { viewTo: ReactNode; registerSlot?: ReactNode }) {
+  return (
+    <div className="td-card-actions">
+      <div className="td-card-view">{viewTo}</div>
+      {registerSlot}
+    </div>
+  );
+}
+
+export function TournamentCard({ tournament }: { tournament: HomepageTournament }) {
+  if (listingKind(tournament) === "event") return <EventCard event={tournament} />;
+
+  const registration = getRegistrationState(tournament);
+  const format = formatLabel(tournament.pairing_system);
+  const rounds = tournament.num_rounds ?? null;
+  const fieldValue =
+    format ??
+    (rounds ? (
+      <>
+        {rounds} <span className="text-sm font-normal text-text-muted">rounds</span>
+      </>
+    ) : undefined);
+  const fieldSub =
+    !format && !rounds ? "Player field" : rounds ? `${rounds} rounds` : "Player field";
+
+  return (
+    <article className="td-tournament-card">
+      <div className="td-card-top">
+        <ListingTypeLine item={tournament} />
+        <RegistrationStatusBadge item={tournament} />
       </div>
       <h3>
         <Link to="/t/$slug" params={{ slug: tournament.slug }} search={{ tab: "results" }}>
           {tournament.name}
         </Link>
       </h3>
-      <div className="td-academy-line">
-        {tournament.academy_logo ? (
-          <img src={tournament.academy_logo} alt="" loading="lazy" />
-        ) : (
-          <span className="td-academy-initials" aria-hidden="true">
-            {initials || "CM"}
-          </span>
-        )}
-        <span>{tournament.academy_name}</span>
-      </div>
-      <dl className="td-tournament-meta">
-        <div>
-          <dt>
-            <CalendarDays size={15} aria-hidden="true" /> Date
-          </dt>
-          <dd>{startDate ?? "Date not announced"}</dd>
-        </div>
-        {location ? (
-          <div>
-            <dt>
-              <MapPin size={15} aria-hidden="true" /> Venue
-            </dt>
-            <dd>{location}</dd>
-          </div>
-        ) : null}
-        <div>
-          <dt>Format</dt>
-          <dd>
-            {format}
-            {tournament.num_rounds ? ` · ${tournament.num_rounds} rounds` : ""}
-          </dd>
-        </div>
-      </dl>
-      <div className="td-card-actions">
-        <Link
-          className="td-card-primary-link"
-          to="/t/$slug"
-          params={{ slug: tournament.slug }}
-          search={{ tab: "results" }}
-        >
-          View tournament <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-        {tournament.registration_available ? (
+      <AcademyLine name={tournament.academy_name} logo={tournament.academy_logo} />
+      <DetailInfoStrip
+        variant="card"
+        ariaLabel="Tournament dates, venue and field"
+        startDate={tournament.start_date}
+        endDate={tournament.end_date}
+        venue={tournament.venue}
+        location={tournament.city || null}
+        fieldLabel="Field"
+        fieldValue={fieldValue}
+        fieldSub={fieldSub}
+      />
+      <CardActions
+        viewTo={
           <Link
-            className="td-card-register-link"
-            to="/t/$slug/register"
+            className="td-card-view-link"
+            to="/t/$slug"
             params={{ slug: tournament.slug }}
+            search={{ tab: "results" }}
           >
-            Register
+            View tournament <ArrowRight size={16} aria-hidden="true" />
           </Link>
-        ) : null}
-      </div>
+        }
+        registerSlot={
+          registration.key === "open" && tournament.registration_available ? (
+            <Button asChild size="lg" className="td-card-register-button">
+              <Link to="/t/$slug/register" params={{ slug: tournament.slug }}>
+                Register
+              </Link>
+            </Button>
+          ) : undefined
+        }
+      />
     </article>
   );
 }
 
-function EventCard({ event }: { event: HomepageTournament }) {
-  const isLive = event.tournament_status === "running";
-  const dates = [
-    event.start_date,
-    event.end_date && event.end_date !== event.start_date ? event.end_date : null,
-  ]
-    .filter(Boolean)
-    .map((date) =>
-      new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }),
-    );
-  const location = [event.venue, event.city].filter(Boolean).join(" · ");
+export function EventCard({ event }: { event: HomepageTournament }) {
+  const [expanded, setExpanded] = useState(false);
+  const listId = useId();
+  const registration = getRegistrationState(event);
   const sections = event.sections ?? [];
-  const initials = event.academy_name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
+  const includedCount = event.section_count ?? sections.length;
+  const formats = Array.from(
+    new Set(
+      sections
+        .map((section) => formatLabel(section.category))
+        .filter((value): value is string => Boolean(value)),
+    ),
+  );
+  const fieldSub = formats.length ? formats.join(" · ") : "Included tournaments";
 
   return (
     <article className="td-tournament-card td-event-card">
@@ -411,74 +497,90 @@ function EventCard({ event }: { event: HomepageTournament }) {
         alt={event.banner_url ? `${event.name} event banner` : ""}
         loading="lazy"
       />
-      <div className="td-card-topline">
-        <span className={isLive ? "td-status-live" : "td-status-upcoming"}>
-          {isLive ? <span aria-hidden="true" /> : <CalendarDays size={14} aria-hidden="true" />}
-          {getStatusLabel(event)}
-        </span>
+      <div className="td-card-top">
+        <ListingTypeLine item={event} />
+        <RegistrationStatusBadge item={event} />
       </div>
       <h3>
         <Link to="/event/$slug" params={{ slug: event.slug }}>
           {event.name}
         </Link>
       </h3>
-      <div className="td-academy-line">
-        {event.academy_logo ? (
-          <img src={event.academy_logo} alt="" loading="lazy" />
-        ) : (
-          <span className="td-academy-initials" aria-hidden="true">
-            {initials || "CM"}
-          </span>
-        )}
-        <span>{event.academy_name}</span>
-      </div>
-      <dl className="td-tournament-meta">
-        <div>
-          <dt>
-            <CalendarDays size={15} aria-hidden="true" /> Date
-          </dt>
-          <dd>{dates.join(" – ") || "Date not announced"}</dd>
+      <AcademyLine name={event.academy_name} logo={event.academy_logo} />
+      <DetailInfoStrip
+        variant="card"
+        ariaLabel="Event dates, venue and field"
+        startDate={event.start_date}
+        endDate={event.end_date}
+        venue={event.venue}
+        location={event.city || null}
+        fieldLabel="Field"
+        fieldValue={
+          <>
+            {includedCount} <span className="text-sm font-normal text-text-muted">tournaments</span>
+          </>
+        }
+        fieldSub={fieldSub}
+      />
+      {includedCount > 0 || sections.length > 0 ? (
+        <div className="td-event-tournaments">
+          {sections.length > 0 ? (
+            <button
+              type="button"
+              className="td-event-tournaments-toggle"
+              aria-expanded={expanded}
+              aria-controls={listId}
+              onClick={() => setExpanded((value) => !value)}
+            >
+              <span className="td-event-tournaments-label">Tournaments</span>{" "}
+              <span className="td-event-tournaments-count">{includedCount}</span>{" "}
+              <span className="td-event-tournaments-action">
+                {expanded ? "Show less" : "Show all"}
+                <ChevronDown
+                  className={cn("td-event-tournaments-chevron", expanded && "is-open")}
+                  aria-hidden="true"
+                />
+              </span>
+            </button>
+          ) : (
+            <div className="td-event-tournaments-toggle td-event-tournaments-static">
+              <span className="td-event-tournaments-label">Tournaments</span>
+              <span className="td-event-tournaments-count">{includedCount}</span>
+            </div>
+          )}
+          {sections.length > 0 ? (
+            <ul id={listId} className="td-event-tournaments-list" hidden={!expanded}>
+              {sections.map((section, index) => {
+                const sectionFormat = formatLabel(section.category);
+                return (
+                  <li key={`${section.name}-${section.category ?? "section"}-${index}`}>
+                    <span className="td-section-name">{section.name}</span>
+                    {sectionFormat ? (
+                      <span className="td-section-format">{sectionFormat}</span>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
         </div>
-        {location ? (
-          <div>
-            <dt>
-              <MapPin size={15} aria-hidden="true" /> Venue
-            </dt>
-            <dd>{location}</dd>
-          </div>
-        ) : null}
-        <div>
-          <dt>Tournaments</dt>
-          <dd>{event.section_count ?? sections.length}</dd>
-        </div>
-      </dl>
-      {sections.length ? (
-        <details className="td-event-tournaments">
-          <summary>View included tournaments ({event.section_count ?? sections.length})</summary>
-          <ul>
-            {sections.map((section) => (
-              <li key={`${section.name}-${section.category ?? ""}`}>
-                <span>{section.name}</span>
-                {section.category ? <span>{section.category.replaceAll("_", " ")}</span> : null}
-              </li>
-            ))}
-          </ul>
-        </details>
       ) : null}
-      <div className="td-card-actions">
-        <Link className="td-card-primary-link" to="/event/$slug" params={{ slug: event.slug }}>
-          View event <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-        {event.registration_available ? (
-          <Link
-            className="td-card-register-link"
-            to="/register/event/$slug"
-            params={{ slug: event.slug }}
-          >
-            Register
+      <CardActions
+        viewTo={
+          <Link className="td-card-view-link" to="/event/$slug" params={{ slug: event.slug }}>
+            View event <ArrowRight size={16} aria-hidden="true" />
           </Link>
-        ) : null}
-      </div>
+        }
+        registerSlot={
+          registration.key === "open" && event.registration_available ? (
+            <Button asChild size="lg" className="td-card-register-button">
+              <Link to="/register/event/$slug" params={{ slug: event.slug }}>
+                Register
+              </Link>
+            </Button>
+          ) : undefined
+        }
+      />
     </article>
   );
 }
