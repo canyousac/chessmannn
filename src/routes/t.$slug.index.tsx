@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { PublicTournamentResults } from "@/components/public/PublicTournamentResults";
 import { PublicResultsHeader } from "@/components/public/PublicResultsHeader";
+import { ListingHypeButton } from "@/components/public/HypeButton";
+import { usePublicListingRegistration } from "@/hooks/usePublicListingRegistration";
 import { PublicTournamentSkeleton } from "@/components/public/PublicTournamentSkeleton";
 import { PublicFeedbackPrompt } from "@/components/feedback/PublicFeedbackPrompt";
 import { PublicAppearanceMenuButton } from "@/components/public/PublicAppearanceControls";
@@ -86,6 +88,7 @@ function PublicTournamentPage() {
   const navigate = useNavigate({ from: Route.fullPath });
   const { snapshot, standings, crossTable, isLoading, error, live } = usePublicTournament(slug);
   const { playoff } = usePublicPlayoff(slug);
+  const registration = usePublicListingRegistration("tournament", slug);
 
   // Ctrl/Cmd+P prints the same full report set as the Print button.
   useEffect(() => {
@@ -243,6 +246,17 @@ function PublicTournamentPage() {
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
+              </div>
+
+              <div className="tournament-public-cta no-print">
+                {!t.event && registration.data?.available && registration.data.href ? (
+                  <Button asChild size="lg" variant="default" className="event-public-go">
+                    <Link to="/t/$slug/register" params={{ slug }}>
+                      Register
+                    </Link>
+                  </Button>
+                ) : null}
+                <ListingHypeButton listingType="tournament" listingId={t.id} listingName={t.name} />
               </div>
 
               <section

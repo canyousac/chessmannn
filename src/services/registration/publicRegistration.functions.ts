@@ -180,6 +180,11 @@ export const getPublicRegistrationForm = createServerFn({ method: "GET" })
   .inputValidator((data: unknown) => publicTokenSchema.parse(data))
   .handler(({ data }): Promise<PublicRegistrationView> => loadView(anonClient(), data.token));
 
+/** Shared anonymous loader for a public registration form token. */
+export function loadPublicRegistrationViewByToken(token: string): Promise<PublicRegistrationView> {
+  return loadView(anonClient(), token);
+}
+
 /**
  * Phase 5.2 / 5.5 — publishes `registration.submitted` after a successful
  * intake, but only for tournaments that ask for no payment. When a payment is

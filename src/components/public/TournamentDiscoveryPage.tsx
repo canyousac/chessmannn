@@ -13,6 +13,8 @@ import {
 import { VerifiedOrganiserBadge } from "@/components/registration/public/VerifiedOrganiserBadge";
 import { ChessManagerLogo } from "@/components/brand/ChessManagerLogo";
 import { PublicAppearanceMenuButton } from "@/components/public/PublicAppearanceControls";
+import { PublicAuthAction } from "@/components/public/PublicAuthAction";
+import { HypeButton } from "@/components/public/HypeButton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +29,7 @@ import {
 import {
   getPublicHomepageTournaments,
   type HomepageTournament,
+  type HomepageTournamentSort,
   type HomepageTournamentStatus,
 } from "@/services/public/homepageTournaments.functions";
 import { getRegistrationState, isLiveListing, listingKind } from "@/lib/public/discovery-state";
@@ -52,6 +55,7 @@ interface Filters {
   format: string;
   dateFrom: string | null;
   dateTo: string | null;
+  sort: HomepageTournamentSort;
 }
 
 const EMPTY_FILTERS: Filters = {
@@ -61,6 +65,7 @@ const EMPTY_FILTERS: Filters = {
   format: "",
   dateFrom: null,
   dateTo: null,
+  sort: "default",
 };
 
 function formatLabel(value: string | null | undefined) {
@@ -130,7 +135,8 @@ export function TournamentDiscoveryPage() {
     (filters.location ? 1 : 0) +
     (filters.format ? 1 : 0) +
     (filters.dateFrom ? 1 : 0) +
-    (filters.dateTo ? 1 : 0);
+    (filters.dateTo ? 1 : 0) +
+    (filters.sort !== "default" ? 1 : 0);
   const hasQuery = activeFilterCount > 0 || filters.search !== "";
 
   const totalPages = Math.ceil((results.data?.total ?? 0) / PAGE_SIZE);
@@ -142,14 +148,15 @@ export function TournamentDiscoveryPage() {
     <div className="td-discovery public-ui min-h-screen bg-background text-foreground">
       <TournamentDiscoveryHeader />
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pb-16 pt-7 sm:px-6 sm:pt-9">
-        <header className="td-discovery-hero">
-          <h1>Tournaments</h1>
-        </header>
+        <div className="td-discovery-topbar">
+          <header className="td-discovery-hero">
+            <h1>Tournaments</h1>
+          </header>
 
-        <section className="td-discovery-section" aria-label="Published tournaments and events">
-          <FilterToolbar label="Tournament discovery filters">
+          <FilterToolbar label="Tournament discovery filters" className="td-discovery-toolbar">
             <FilterSearchInput
               id="tournament-discovery-search"
+              className="td-discovery-search"
               value={searchInput}
               onChange={setSearchInput}
               onKeyDown={handleSearchKeyDown}
@@ -198,6 +205,24 @@ export function TournamentDiscoveryPage() {
                     <SelectItem value="all">All statuses</SelectItem>
                     <SelectItem value="live">Live</SelectItem>
                     <SelectItem value="upcoming">Upcoming</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1">
+                <Label htmlFor="tournament-sort-filter">Sort by</Label>
+                <Select
+                  value={filters.sort}
+                  onValueChange={(value) =>
+                    updateFilters({ sort: value as HomepageTournamentSort })
+                  }
+                >
+                  <SelectTrigger id="tournament-sort-filter" aria-label="Sort tournaments">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="default">Default</SelectItem>
+                    <SelectItem value="hyped">Most hyped</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -262,7 +287,9 @@ export function TournamentDiscoveryPage() {
               <FilterResetButton onClick={clearFilters}>Clear filters</FilterResetButton>
             </FilterPopoverButton>
           </FilterToolbar>
+        </div>
 
+        <section className="td-discovery-section" aria-label="Published tournaments and events">
           {results.isError ? (
             <div className="td-discovery-message" role="alert">
               <h3>Discovery is temporarily unavailable</h3>
@@ -337,8 +364,9 @@ function TournamentDiscoveryHeader() {
         <Link to="/" aria-label="ChessManager home" className="shrink-0">
           <ChessManagerLogo className="block h-7 w-auto" />
         </Link>
-        <div className="ml-auto flex shrink-0 items-center">
-          <PublicAppearanceMenuButton />
+        <div className="td-discovery-header-actions ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+          <PublicAuthAction />
+          <PublicAppearanceMenuButton className="td-discovery-menu-button" />
         </div>
       </div>
     </header>
@@ -411,19 +439,41 @@ function AcademyLine({
   );
 }
 
-function CardActions({ viewTo, registerSlot }: { viewTo: ReactNode; registerSlot?: ReactNode }) {
+function CardActions({ viewTo, hypeSlot }: { viewTo: ReactNode; hypeSlot?: ReactNode }) {
   return (
     <div className="td-card-actions">
+      {hypeSlot}
       <div className="td-card-view">{viewTo}</div>
-      {registerSlot}
     </div>
+  );
+}
+
+function listingHypeTarget(item: HomepageTournament) {
+  if (listingKind(item) === "event") {
+    return item.event_id ? { type: "event" as const, id: item.event_id } : null;
+  }
+  return item.tournament_id ? { type: "tournament" as const, id: item.tournament_id } : null;
+}
+
+function CardHype({ item }: { item: HomepageTournament }) {
+  if (item.hype_count === null || item.hype_count === undefined) return null;
+  const target = listingHypeTarget(item);
+  if (!target) return null;
+  return (
+    <HypeButton
+      listingType={target.type}
+      listingId={target.id}
+      listingName={item.name}
+      count={item.hype_count}
+      hyped={item.viewer_hyped === true}
+      size="sm"
+      className="td-card-hype"
+    />
   );
 }
 
 export function TournamentCard({ tournament }: { tournament: HomepageTournament }) {
   if (listingKind(tournament) === "event") return <EventCard event={tournament} />;
-
-  const registration = getRegistrationState(tournament);
 
   return (
     <article className="td-tournament-card">
@@ -452,6 +502,7 @@ export function TournamentCard({ tournament }: { tournament: HomepageTournament 
         location={tournament.city || null}
       />
       <CardActions
+        hypeSlot={<CardHype item={tournament} />}
         viewTo={
           <Link
             className="td-card-view-link"
@@ -462,15 +513,6 @@ export function TournamentCard({ tournament }: { tournament: HomepageTournament 
             View tournament <ArrowRight size={16} aria-hidden="true" />
           </Link>
         }
-        registerSlot={
-          registration.key === "open" && tournament.registration_available ? (
-            <Button asChild size="lg" className="td-card-register-button">
-              <Link to="/t/$slug/register" params={{ slug: tournament.slug }}>
-                Register
-              </Link>
-            </Button>
-          ) : undefined
-        }
       />
     </article>
   );
@@ -479,7 +521,6 @@ export function TournamentCard({ tournament }: { tournament: HomepageTournament 
 export function EventCard({ event }: { event: HomepageTournament }) {
   const [expanded, setExpanded] = useState(false);
   const listId = useId();
-  const registration = getRegistrationState(event);
   const sections = event.sections ?? [];
   const includedCount = event.section_count ?? sections.length;
 
@@ -561,19 +602,11 @@ export function EventCard({ event }: { event: HomepageTournament }) {
         </div>
       ) : null}
       <CardActions
+        hypeSlot={<CardHype item={event} />}
         viewTo={
           <Link className="td-card-view-link" to="/event/$slug" params={{ slug: event.slug }}>
             View event <ArrowRight size={16} aria-hidden="true" />
           </Link>
-        }
-        registerSlot={
-          registration.key === "open" && event.registration_available ? (
-            <Button asChild size="lg" className="td-card-register-button">
-              <Link to="/register/event/$slug" params={{ slug: event.slug }}>
-                Register
-              </Link>
-            </Button>
-          ) : undefined
         }
       />
     </article>

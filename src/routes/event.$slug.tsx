@@ -14,6 +14,8 @@ import { PublicPromoAd } from "@/components/ads/PromoAdCard";
 import { PublicFullPageCampaign } from "@/components/ads/FullPageCampaign";
 import { slotsForPublicEvent } from "@/lib/ads/ads";
 import { PublicOfflineState } from "@/components/public/PublicOfflineState";
+import { ListingHypeButton } from "@/components/public/HypeButton";
+import { usePublicListingRegistration } from "@/hooks/usePublicListingRegistration";
 import { PublicFeedbackPrompt } from "@/components/feedback/PublicFeedbackPrompt";
 import { publicEventQueryOptions } from "@/services/events/events.queries";
 import {
@@ -137,6 +139,7 @@ function PublicEventPage() {
   const { slug } = Route.useParams();
   const initialData = Route.useLoaderData();
   const { data: refreshedData, error } = useQuery(publicEventQueryOptions(slug));
+  const registration = usePublicListingRegistration("event", slug);
   const data = refreshedData ?? initialData;
   if (error || !data) {
     return (
@@ -180,6 +183,25 @@ function PublicEventPage() {
             <div className="event-public-title-row">
               <h1 className="min-w-0 break-words">{event.name}</h1>
               <StatusPill status={eventDisplayStatus} className="event-public-status" />
+            </div>
+            <div className="event-public-actions no-print">
+              {registration.data?.available && registration.data.href ? (
+                <Button
+                  asChild
+                  size="lg"
+                  variant="default"
+                  className="event-public-go event-public-register"
+                >
+                  <Link to="/register/event/$slug" params={{ slug: event.slug }}>
+                    Register
+                  </Link>
+                </Button>
+              ) : null}
+              <ListingHypeButton
+                listingType="event"
+                listingId={event.id}
+                listingName={event.name}
+              />
             </div>
           </header>
 
